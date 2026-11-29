@@ -1,0 +1,1121 @@
+{
+ "description": "Name map between FEGS Scoping Tool 1.8.0 names, the names used in the website and the NESCS Plus classification. \"fst\" is the canonical name. aliases map a normalized spelling to the canonical FST name.",
+ "fst_version": "1.8.0",
+ "beneficiary_categories": [
+  {
+   "fst": "Agricultural",
+   "workbook": "Agricultural",
+   "nescs": "Agricultural",
+   "nescs_code": "01"
+  },
+  {
+   "fst": "Commercial / Industrial",
+   "workbook": "Commercial/Industrial",
+   "nescs": "Commercial/Industrial",
+   "nescs_code": "02"
+  },
+  {
+   "fst": "Governmental / Municipal / Residential",
+   "workbook": "Government/Municipal/Residential",
+   "nescs": "Government, Municipal, and Residential",
+   "nescs_code": "03"
+  },
+  {
+   "fst": "Transportation",
+   "workbook": "Transportation",
+   "nescs": "Commercial/Military Transportation",
+   "nescs_code": "04"
+  },
+  {
+   "fst": "Subsistence",
+   "workbook": "Subsistence",
+   "nescs": "Subsistence",
+   "nescs_code": "05"
+  },
+  {
+   "fst": "Recreational",
+   "workbook": "Recreational",
+   "nescs": "Recreational",
+   "nescs_code": "06"
+  },
+  {
+   "fst": "Inspirational",
+   "workbook": "Inspirational",
+   "nescs": "Inspirational",
+   "nescs_code": "07"
+  },
+  {
+   "fst": "Learning",
+   "workbook": "Learning",
+   "nescs": "Learning",
+   "nescs_code": "08"
+  },
+  {
+   "fst": "Non-Use",
+   "workbook": "Non-Use",
+   "nescs": "Non-Use",
+   "nescs_code": "09"
+  }
+ ],
+ "beneficiary_subcategories": [
+  {
+   "fst": "Livestock Grazers",
+   "workbook": "Livestock Grazers",
+   "nescs": "Livestock Grazers",
+   "nescs_code": "011",
+   "category_fst": "Agricultural",
+   "category_workbook": "Agricultural"
+  },
+  {
+   "fst": "Agricultural Processors",
+   "workbook": "Agricultural Processors",
+   "nescs": "Agricultural Processors",
+   "nescs_code": "012",
+   "category_fst": "Agricultural",
+   "category_workbook": "Agricultural"
+  },
+  {
+   "fst": "Aquaculturalists",
+   "workbook": "Aquaculturalists",
+   "nescs": "Aquaculturists",
+   "nescs_code": "013",
+   "category_fst": "Agricultural",
+   "category_workbook": "Agricultural"
+  },
+  {
+   "fst": "Farmers",
+   "workbook": "Farmers",
+   "nescs": "Farmers",
+   "nescs_code": "014",
+   "category_fst": "Agricultural",
+   "category_workbook": "Agricultural"
+  },
+  {
+   "fst": "Foresters",
+   "workbook": "Foresters",
+   "nescs": "Foresters",
+   "nescs_code": "015",
+   "category_fst": "Agricultural",
+   "category_workbook": "Agricultural"
+  },
+  {
+   "fst": "Food Extractors",
+   "workbook": "Food Extractors",
+   "nescs": "Food Extractors",
+   "nescs_code": "021",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Timber / Fiber / Ornamental Extractors",
+   "workbook": "Timber/Fiber/Ornamental Extractors",
+   "nescs": "Timber, Fiber, and Ornamental Extractors",
+   "nescs_code": "022",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Industrial Processors",
+   "workbook": "Industrial Processors",
+   "nescs": "Industrial Processors",
+   "nescs_code": "023",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Energy Generators",
+   "workbook": "Private Energy Generators",
+   "nescs": "Private Energy Generators",
+   "nescs_code": "024",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Pharmaceutical / Food Supplement Suppliers",
+   "workbook": "Pharmaceutical and Food Supplement Suppliers",
+   "nescs": "Pharmaceutical and Food Supplement Suppliers",
+   "nescs_code": "025",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Fur / Hide Trappers / Hunters",
+   "workbook": "Fur/Hide Trappers and Hunters",
+   "nescs": "Fur / Hide Trappers and Hunters",
+   "nescs_code": "026",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Commercial Property Owners",
+   "workbook": "Commercial Property Owners",
+   "nescs": "Commercial/Industrial Property Owner",
+   "nescs_code": "028",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Private Drinking Water Plant Operators",
+   "workbook": "Private Drinking Water Plant Operators",
+   "nescs": "Private Drinking Water Plant Operators",
+   "nescs_code": "027",
+   "category_fst": "Commercial / Industrial",
+   "category_workbook": "Commercial/Industrial"
+  },
+  {
+   "fst": "Municipal Drinking Water Plant Operators",
+   "workbook": "Municipal Drinking Water Plant Operators",
+   "nescs": "Municipal Drinking Water Plant Operators",
+   "nescs_code": "031",
+   "category_fst": "Governmental / Municipal / Residential",
+   "category_workbook": "Government/Municipal/Residential"
+  },
+  {
+   "fst": "Public Energy Generators",
+   "workbook": "Public Energy Generators",
+   "nescs": "Public Energy Generators",
+   "nescs_code": "035",
+   "category_fst": "Governmental / Municipal / Residential",
+   "category_workbook": "Government/Municipal/Residential"
+  },
+  {
+   "fst": "Residential Property Owners",
+   "workbook": "Residential Property Owners",
+   "nescs": "Residential Property Owners",
+   "nescs_code": "032",
+   "category_fst": "Governmental / Municipal / Residential",
+   "category_workbook": "Government/Municipal/Residential"
+  },
+  {
+   "fst": "Military / Coast Guard",
+   "workbook": "Military/Coast Guard",
+   "nescs": "Military / Coast Guard",
+   "nescs_code": "034",
+   "category_fst": "Governmental / Municipal / Residential",
+   "category_workbook": "Government/Municipal/Residential"
+  },
+  {
+   "fst": "Public Sector Property Owners",
+   "workbook": "Public Sector Property Owners",
+   "nescs": "Public Sector Property Owners",
+   "nescs_code": "033",
+   "category_fst": "Governmental / Municipal / Residential",
+   "category_workbook": "Government/Municipal/Residential"
+  },
+  {
+   "fst": "Transporters of Goods",
+   "workbook": "Transporters of Goods",
+   "nescs": "Transporters of Goods",
+   "nescs_code": "041",
+   "category_fst": "Transportation",
+   "category_workbook": "Transportation"
+  },
+  {
+   "fst": "Transporters of People",
+   "workbook": "Transporters of People",
+   "nescs": "Transporters of People",
+   "nescs_code": "042",
+   "category_fst": "Transportation",
+   "category_workbook": "Transportation"
+  },
+  {
+   "fst": "Water Subsisters",
+   "workbook": "Water Subsisters",
+   "nescs": "Water Subsisters",
+   "nescs_code": "051",
+   "category_fst": "Subsistence",
+   "category_workbook": "Subsistence"
+  },
+  {
+   "fst": "Food and Medicinal Subsisters",
+   "workbook": "Food and Medical Subsisters",
+   "nescs": "Food and Medical Subsisters",
+   "nescs_code": "052",
+   "category_fst": "Subsistence",
+   "category_workbook": "Subsistence"
+  },
+  {
+   "fst": "Timber / Fiber / Ornamental Subsisters",
+   "workbook": "Timber, Fiber, and Fur/Hide Subsisters",
+   "nescs": "Timber, Fiber, and Fur / Hide Subsisters",
+   "nescs_code": "053",
+   "category_fst": "Subsistence",
+   "category_workbook": "Subsistence"
+  },
+  {
+   "fst": "Building Material Subsisters",
+   "workbook": "Building Material Subsisters",
+   "nescs": "Building Material Subsisters",
+   "nescs_code": "054",
+   "category_fst": "Subsistence",
+   "category_workbook": "Subsistence"
+  },
+  {
+   "fst": "Experiencers / Viewers",
+   "workbook": "Experiencers/Viewers",
+   "nescs": "Experiencers and Viewers",
+   "nescs_code": "061",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Food Pickers / Gatherers",
+   "workbook": "Food Pickers/Gatherers",
+   "nescs": "Food Pickers and Gatherers",
+   "nescs_code": "062",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Hunters",
+   "workbook": "Hunters",
+   "nescs": "Hunters",
+   "nescs_code": "063",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Anglers",
+   "workbook": "Anglers",
+   "nescs": "Anglers",
+   "nescs_code": "064",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Waders / Swimmers / Divers",
+   "workbook": "Waders, Swimmers, and Divers",
+   "nescs": "Waders, Swimmers, and Divers",
+   "nescs_code": "065",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Boaters",
+   "workbook": "Boaters",
+   "nescs": "Boaters",
+   "nescs_code": "066",
+   "category_fst": "Recreational",
+   "category_workbook": "Recreational"
+  },
+  {
+   "fst": "Spiritual and Ceremonial Participants",
+   "workbook": "Spiritual and Ceremonial Participants",
+   "nescs": "Spiritual and Ceremonial Participants and Participants of Celebration",
+   "nescs_code": "071",
+   "category_fst": "Inspirational",
+   "category_workbook": "Inspirational"
+  },
+  {
+   "fst": "Artists",
+   "workbook": "Artists",
+   "nescs": "Artists",
+   "nescs_code": "072",
+   "category_fst": "Inspirational",
+   "category_workbook": "Inspirational"
+  },
+  {
+   "fst": "Students and Educators",
+   "workbook": "Students and Educators",
+   "nescs": "Educators and Students",
+   "nescs_code": "081",
+   "category_fst": "Learning",
+   "category_workbook": "Learning"
+  },
+  {
+   "fst": "Researchers",
+   "workbook": "Researchers",
+   "nescs": "Researchers",
+   "nescs_code": "082",
+   "category_fst": "Learning",
+   "category_workbook": "Learning"
+  },
+  {
+   "fst": "People Who Care",
+   "workbook": "People Who Care",
+   "nescs": "People Who Care (Existence)",
+   "nescs_code": "091",
+   "category_fst": "Non-Use",
+   "category_workbook": "Non-Use"
+  }
+ ],
+ "attribute_categories": [
+  {
+   "fst": "Atmosphere",
+   "workbook": "Atmosphere",
+   "nescs": "Atmosphere",
+   "nescs_code": "1"
+  },
+  {
+   "fst": "Soil",
+   "workbook": "Soil",
+   "nescs": "Soil",
+   "nescs_code": "2"
+  },
+  {
+   "fst": "Water",
+   "workbook": "Water",
+   "nescs": "Water",
+   "nescs_code": "3"
+  },
+  {
+   "fst": "Fauna",
+   "workbook": "Fauna",
+   "nescs": "Fauna",
+   "nescs_code": "4"
+  },
+  {
+   "fst": "Flora",
+   "workbook": "Flora",
+   "nescs": "Flora",
+   "nescs_code": "5"
+  },
+  {
+   "fst": "Fungi",
+   "workbook": "Fungi",
+   "nescs": "Fungi",
+   "nescs_code": "6"
+  },
+  {
+   "fst": "Other Natural Components",
+   "workbook": "Other Natural Components",
+   "nescs": "Other Natural Components",
+   "nescs_code": "7"
+  },
+  {
+   "fst": "Composite (and Extreme Events)",
+   "workbook": "Composite (and Extreme Events)",
+   "nescs": "Composite (and Extreme Events)",
+   "nescs_code": "8"
+  }
+ ],
+ "attribute_subcategories": [
+  {
+   "fst": "Air Quality",
+   "workbook": "Air Quality",
+   "category_fst": "Atmosphere",
+   "category_workbook": "Atmosphere"
+  },
+  {
+   "fst": "Wind Strength / Speed",
+   "workbook": "Wind Strength/Speed",
+   "category_fst": "Atmosphere",
+   "category_workbook": "Atmosphere"
+  },
+  {
+   "fst": "Precipitation",
+   "workbook": "Precipitation",
+   "category_fst": "Atmosphere",
+   "category_workbook": "Atmosphere"
+  },
+  {
+   "fst": "Sunlight",
+   "workbook": "Sunlight",
+   "category_fst": "Atmosphere",
+   "category_workbook": "Atmosphere"
+  },
+  {
+   "fst": "Temperature",
+   "workbook": "Temperature",
+   "category_fst": "Atmosphere",
+   "category_workbook": "Atmosphere"
+  },
+  {
+   "fst": "Soil Quality",
+   "workbook": "Soil Quality",
+   "category_fst": "Soil",
+   "category_workbook": "Soil"
+  },
+  {
+   "fst": "Soil Quantity",
+   "workbook": "Soil Quantity",
+   "category_fst": "Soil",
+   "category_workbook": "Soil"
+  },
+  {
+   "fst": "Substrate Quality",
+   "workbook": "Substrate Quality",
+   "category_fst": "Soil",
+   "category_workbook": "Soil"
+  },
+  {
+   "fst": "Substrate Quantity",
+   "workbook": "Substrate Quantity",
+   "category_fst": "Soil",
+   "category_workbook": "Soil"
+  },
+  {
+   "fst": "Water Quality",
+   "workbook": "Water Quality",
+   "category_fst": "Water",
+   "category_workbook": "Water"
+  },
+  {
+   "fst": "Water Quantity",
+   "workbook": "Water Quantity",
+   "category_fst": "Water",
+   "category_workbook": "Water"
+  },
+  {
+   "fst": "Water Movement",
+   "workbook": "Water Movement",
+   "category_fst": "Water",
+   "category_workbook": "Water"
+  },
+  {
+   "fst": "Fauna Community",
+   "workbook": "Fauna Community",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Edible Fauna",
+   "workbook": "Edible Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Medicinal Fauna",
+   "workbook": "Medicinal Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Keystone Fauna",
+   "workbook": "Keystone Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Charismatic Fauna",
+   "workbook": "Charismatic Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Rare Fauna",
+   "workbook": "Rare Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Pollinating Fauna",
+   "workbook": "Pollinating Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Pest Predator / Depredator Fauna",
+   "workbook": "Pest Predator/Depredator Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Commercially Important Fauna",
+   "workbook": "Commercially Important Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Spiritually / Culturally Important Fauna",
+   "workbook": "Spiritually/Culturally Important Fauna",
+   "category_fst": "Fauna",
+   "category_workbook": "Fauna"
+  },
+  {
+   "fst": "Flora Community",
+   "workbook": "Flora Community",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Edible Flora",
+   "workbook": "Edible Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Medicinal Flora",
+   "workbook": "Medicinal Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Keystone Flora",
+   "workbook": "Keystone Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Charismatic Flora",
+   "workbook": "Charismatic Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Rare Flora",
+   "workbook": "Rare Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Commercially Important Flora",
+   "workbook": "Commercially Important Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Spiritually / Culturally Important Flora",
+   "workbook": "Spiritually/Culturally Important Flora",
+   "category_fst": "Flora",
+   "category_workbook": "Flora"
+  },
+  {
+   "fst": "Fungal Community",
+   "workbook": "Fungal Community",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Edible Fungi",
+   "workbook": "Edible Fungi",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Medicinal Fungi",
+   "workbook": "Medicinal Fungi",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Rare Fungi",
+   "workbook": "Rare Fungi",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Commercially Important Fungi",
+   "workbook": "Commercially Important Fungi",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Spiritually / Culturally Important Fungi",
+   "workbook": "Spiritually/Culturally Important Fungi",
+   "category_fst": "Fungi",
+   "category_workbook": "Fungi"
+  },
+  {
+   "fst": "Fuel Quality",
+   "workbook": "Fuel Quality",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Fuel Quantity",
+   "workbook": "Fuel Quantity",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Fiber Material Quality",
+   "workbook": "Fiber Material Quality",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Fiber Material Quantity",
+   "workbook": "Fiber Material Quantity",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Mineral / Chemical Quality",
+   "workbook": "Mineral/Chemical Quality",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Mineral / Chemical Quantity",
+   "workbook": "Mineral/Chemical Quantity",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Presence of Other Natural Materials for Artistic Use or Consumption (e.g. Shells, Acorns, Honey)",
+   "workbook": "Presence of Other Natural Materials for Artistic Use or Consumption",
+   "category_fst": "Other Natural Components",
+   "category_workbook": "Other Natural Components"
+  },
+  {
+   "fst": "Sounds",
+   "workbook": "Sounds",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Scents",
+   "workbook": "Scents",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Viewscapes",
+   "workbook": "Viewscapes",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Phenomena (e.g. Sunsets, Northern Lights, etc)",
+   "workbook": "Phenomena",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Ecological Condition",
+   "workbook": "Ecological Condition",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Open Space",
+   "workbook": "Open Space",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Flooding",
+   "workbook": "Flooding",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Wildfire",
+   "workbook": "Wildfire",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Extreme Weather Events",
+   "workbook": "Extreme Weather Events",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  },
+  {
+   "fst": "Earthquakes",
+   "workbook": "Earthquakes",
+   "category_fst": "Composite (and Extreme Events)",
+   "category_workbook": "Composite (and Extreme Events)"
+  }
+ ],
+ "nescs_beneficiary_classes": [
+  {
+   "code": "01",
+   "name": "Agricultural"
+  },
+  {
+   "code": "02",
+   "name": "Commercial/Industrial"
+  },
+  {
+   "code": "03",
+   "name": "Government, Municipal, and Residential"
+  },
+  {
+   "code": "04",
+   "name": "Commercial/Military Transportation"
+  },
+  {
+   "code": "05",
+   "name": "Subsistence"
+  },
+  {
+   "code": "06",
+   "name": "Recreational"
+  },
+  {
+   "code": "07",
+   "name": "Inspirational"
+  },
+  {
+   "code": "08",
+   "name": "Learning"
+  },
+  {
+   "code": "09",
+   "name": "Non-Use"
+  },
+  {
+   "code": "10",
+   "name": "Humanity"
+  }
+ ],
+ "nescs_beneficiary_subclasses": [
+  {
+   "code": "011",
+   "name": "Livestock Grazers"
+  },
+  {
+   "code": "012",
+   "name": "Agricultural Processors"
+  },
+  {
+   "code": "013",
+   "name": "Aquaculturists"
+  },
+  {
+   "code": "014",
+   "name": "Farmers"
+  },
+  {
+   "code": "015",
+   "name": "Foresters"
+  },
+  {
+   "code": "016",
+   "name": "Other Agricultural Beneficiaries"
+  },
+  {
+   "code": "021",
+   "name": "Food Extractors"
+  },
+  {
+   "code": "022",
+   "name": "Timber, Fiber, and Ornamental Extractors"
+  },
+  {
+   "code": "023",
+   "name": "Industrial Processors"
+  },
+  {
+   "code": "024",
+   "name": "Private Energy Generators"
+  },
+  {
+   "code": "025",
+   "name": "Pharmaceutical and Food Supplement Suppliers"
+  },
+  {
+   "code": "026",
+   "name": "Fur / Hide Trappers and Hunters"
+  },
+  {
+   "code": "027",
+   "name": "Private Drinking Water Plant Operators"
+  },
+  {
+   "code": "028",
+   "name": "Commercial/Industrial Property Owner"
+  },
+  {
+   "code": "029",
+   "name": "Other Commercial/Industrial"
+  },
+  {
+   "code": "031",
+   "name": "Municipal Drinking Water Plant Operators"
+  },
+  {
+   "code": "032",
+   "name": "Residential Property Owners"
+  },
+  {
+   "code": "033",
+   "name": "Public Sector Property Owners"
+  },
+  {
+   "code": "034",
+   "name": "Military / Coast Guard"
+  },
+  {
+   "code": "035",
+   "name": "Public Energy Generators"
+  },
+  {
+   "code": "036",
+   "name": "Other Government, Municipal, and Residential"
+  },
+  {
+   "code": "041",
+   "name": "Transporters of Goods"
+  },
+  {
+   "code": "042",
+   "name": "Transporters of People"
+  },
+  {
+   "code": "043",
+   "name": "Other Commercial/Military Transportation"
+  },
+  {
+   "code": "051",
+   "name": "Water Subsisters"
+  },
+  {
+   "code": "052",
+   "name": "Food and Medical Subsisters"
+  },
+  {
+   "code": "053",
+   "name": "Timber, Fiber, and Fur / Hide Subsisters"
+  },
+  {
+   "code": "054",
+   "name": "Building Material Subsisters"
+  },
+  {
+   "code": "055",
+   "name": "Other Subsistence"
+  },
+  {
+   "code": "061",
+   "name": "Experiencers and Viewers"
+  },
+  {
+   "code": "062",
+   "name": "Food Pickers and Gatherers"
+  },
+  {
+   "code": "063",
+   "name": "Hunters"
+  },
+  {
+   "code": "064",
+   "name": "Anglers"
+  },
+  {
+   "code": "065",
+   "name": "Waders, Swimmers, and Divers"
+  },
+  {
+   "code": "066",
+   "name": "Boaters"
+  },
+  {
+   "code": "067",
+   "name": "Other Recreational"
+  },
+  {
+   "code": "071",
+   "name": "Spiritual and Ceremonial Participants and Participants of Celebration"
+  },
+  {
+   "code": "072",
+   "name": "Artists"
+  },
+  {
+   "code": "073",
+   "name": "Other Inspirational"
+  },
+  {
+   "code": "081",
+   "name": "Educators and Students"
+  },
+  {
+   "code": "082",
+   "name": "Researchers"
+  },
+  {
+   "code": "083",
+   "name": "Other Learning"
+  },
+  {
+   "code": "091",
+   "name": "People Who Care (Existence)"
+  },
+  {
+   "code": "092",
+   "name": "People Who Care (Option / Bequest)"
+  },
+  {
+   "code": "093",
+   "name": "Other Non-Use"
+  },
+  {
+   "code": "101",
+   "name": "All Humans"
+  }
+ ],
+ "nescs_not_in_fst": [
+  {
+   "code": "016",
+   "name": "Other Agricultural Beneficiaries"
+  },
+  {
+   "code": "029",
+   "name": "Other Commercial/Industrial"
+  },
+  {
+   "code": "036",
+   "name": "Other Government, Municipal, and Residential"
+  },
+  {
+   "code": "043",
+   "name": "Other Commercial/Military Transportation"
+  },
+  {
+   "code": "055",
+   "name": "Other Subsistence"
+  },
+  {
+   "code": "067",
+   "name": "Other Recreational"
+  },
+  {
+   "code": "073",
+   "name": "Other Inspirational"
+  },
+  {
+   "code": "083",
+   "name": "Other Learning"
+  },
+  {
+   "code": "092",
+   "name": "People Who Care (Option / Bequest)"
+  },
+  {
+   "code": "093",
+   "name": "Other Non-Use"
+  },
+  {
+   "code": "101",
+   "name": "All Humans"
+  }
+ ],
+ "aliases": {
+  "beneficiary_category": {
+   "agricultural": "Agricultural",
+   "commercialindustrial": "Commercial / Industrial",
+   "governmentalmunicipalresidential": "Governmental / Municipal / Residential",
+   "governmentmunicipalresidential": "Governmental / Municipal / Residential",
+   "governmentmunicipalandresidential": "Governmental / Municipal / Residential",
+   "transportation": "Transportation",
+   "commercialmilitarytransportation": "Transportation",
+   "subsistence": "Subsistence",
+   "recreational": "Recreational",
+   "inspirational": "Inspirational",
+   "learning": "Learning",
+   "nonuse": "Non-Use"
+  },
+  "beneficiary_subcategory": {
+   "livestockgrazers": "Livestock Grazers",
+   "agriculturalprocessors": "Agricultural Processors",
+   "aquaculturalists": "Aquaculturalists",
+   "aquaculturists": "Aquaculturalists",
+   "farmers": "Farmers",
+   "foresters": "Foresters",
+   "foodextractors": "Food Extractors",
+   "timberfiberornamentalextractors": "Timber / Fiber / Ornamental Extractors",
+   "timberfiberandornamentalextractors": "Timber / Fiber / Ornamental Extractors",
+   "industrialprocessors": "Industrial Processors",
+   "energygenerators": "Energy Generators",
+   "privateenergygenerators": "Energy Generators",
+   "pharmaceuticalfoodsupplementsuppliers": "Pharmaceutical / Food Supplement Suppliers",
+   "pharmaceuticalandfoodsupplementsuppliers": "Pharmaceutical / Food Supplement Suppliers",
+   "furhidetrappershunters": "Fur / Hide Trappers / Hunters",
+   "furhidetrappersandhunters": "Fur / Hide Trappers / Hunters",
+   "commercialpropertyowners": "Commercial Property Owners",
+   "commercialindustrialpropertyowner": "Commercial Property Owners",
+   "privatedrinkingwaterplantoperators": "Private Drinking Water Plant Operators",
+   "municipaldrinkingwaterplantoperators": "Municipal Drinking Water Plant Operators",
+   "publicenergygenerators": "Public Energy Generators",
+   "residentialpropertyowners": "Residential Property Owners",
+   "militarycoastguard": "Military / Coast Guard",
+   "publicsectorpropertyowners": "Public Sector Property Owners",
+   "transportersofgoods": "Transporters of Goods",
+   "transportersofpeople": "Transporters of People",
+   "watersubsisters": "Water Subsisters",
+   "foodandmedicinalsubsisters": "Food and Medicinal Subsisters",
+   "foodandmedicalsubsisters": "Food and Medicinal Subsisters",
+   "timberfiberornamentalsubsisters": "Timber / Fiber / Ornamental Subsisters",
+   "timberfiberandfurhidesubsisters": "Timber / Fiber / Ornamental Subsisters",
+   "buildingmaterialsubsisters": "Building Material Subsisters",
+   "experiencersviewers": "Experiencers / Viewers",
+   "experiencersandviewers": "Experiencers / Viewers",
+   "foodpickersgatherers": "Food Pickers / Gatherers",
+   "foodpickersandgatherers": "Food Pickers / Gatherers",
+   "hunters": "Hunters",
+   "anglers": "Anglers",
+   "wadersswimmersdivers": "Waders / Swimmers / Divers",
+   "wadersswimmersanddivers": "Waders / Swimmers / Divers",
+   "boaters": "Boaters",
+   "spiritualandceremonialparticipants": "Spiritual and Ceremonial Participants",
+   "spiritualandceremonialparticipantsandparticipantsofcelebration": "Spiritual and Ceremonial Participants",
+   "artists": "Artists",
+   "studentsandeducators": "Students and Educators",
+   "educatorsandstudents": "Students and Educators",
+   "researchers": "Researchers",
+   "peoplewhocare": "People Who Care",
+   "peoplewhocareexistence": "People Who Care"
+  },
+  "attribute_category": {
+   "atmosphere": "Atmosphere",
+   "soil": "Soil",
+   "water": "Water",
+   "fauna": "Fauna",
+   "flora": "Flora",
+   "fungi": "Fungi",
+   "othernaturalcomponents": "Other Natural Components",
+   "compositeandextremeevents": "Composite (and Extreme Events)",
+   "other": "Other Natural Components",
+   "composite": "Composite (and Extreme Events)"
+  },
+  "attribute_subcategory": {
+   "airquality": "Air Quality",
+   "windstrengthspeed": "Wind Strength / Speed",
+   "precipitation": "Precipitation",
+   "sunlight": "Sunlight",
+   "temperature": "Temperature",
+   "soilquality": "Soil Quality",
+   "soilquantity": "Soil Quantity",
+   "substratequality": "Substrate Quality",
+   "substratequantity": "Substrate Quantity",
+   "waterquality": "Water Quality",
+   "waterquantity": "Water Quantity",
+   "watermovement": "Water Movement",
+   "faunacommunity": "Fauna Community",
+   "ediblefauna": "Edible Fauna",
+   "medicinalfauna": "Medicinal Fauna",
+   "keystonefauna": "Keystone Fauna",
+   "charismaticfauna": "Charismatic Fauna",
+   "rarefauna": "Rare Fauna",
+   "pollinatingfauna": "Pollinating Fauna",
+   "pestpredatordepredatorfauna": "Pest Predator / Depredator Fauna",
+   "commerciallyimportantfauna": "Commercially Important Fauna",
+   "spirituallyculturallyimportantfauna": "Spiritually / Culturally Important Fauna",
+   "floracommunity": "Flora Community",
+   "edibleflora": "Edible Flora",
+   "medicinalflora": "Medicinal Flora",
+   "keystoneflora": "Keystone Flora",
+   "charismaticflora": "Charismatic Flora",
+   "rareflora": "Rare Flora",
+   "commerciallyimportantflora": "Commercially Important Flora",
+   "spirituallyculturallyimportantflora": "Spiritually / Culturally Important Flora",
+   "fungalcommunity": "Fungal Community",
+   "ediblefungi": "Edible Fungi",
+   "medicinalfungi": "Medicinal Fungi",
+   "rarefungi": "Rare Fungi",
+   "commerciallyimportantfungi": "Commercially Important Fungi",
+   "spirituallyculturallyimportantfungi": "Spiritually / Culturally Important Fungi",
+   "fuelquality": "Fuel Quality",
+   "fuelquantity": "Fuel Quantity",
+   "fibermaterialquality": "Fiber Material Quality",
+   "fibermaterialquantity": "Fiber Material Quantity",
+   "mineralchemicalquality": "Mineral / Chemical Quality",
+   "mineralchemicalquantity": "Mineral / Chemical Quantity",
+   "presenceofothernaturalmaterialsforartisticuseorconsumption": "Presence of Other Natural Materials for Artistic Use or Consumption (e.g. Shells, Acorns, Honey)",
+   "sounds": "Sounds",
+   "scents": "Scents",
+   "viewscapes": "Viewscapes",
+   "phenomena": "Phenomena (e.g. Sunsets, Northern Lights, etc)",
+   "ecologicalcondition": "Ecological Condition",
+   "openspace": "Open Space",
+   "flooding": "Flooding",
+   "wildfire": "Wildfire",
+   "extremeweatherevents": "Extreme Weather Events",
+   "earthquakes": "Earthquakes"
+  }
+ },
+ "normalize_rule": "lowercase; '&' -> 'and'; remove text in '(e.g. ...)'; keep only a-z and 0-9"
+}

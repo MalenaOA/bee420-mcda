@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEE 420/520 MCDA website</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="warn_banner"></div>
+<header class="top">
+  <div class="bar">
+    <h1 id="site_title">BEE 420/520 MCDA website</h1>
+    <div class="navtop"><button id="btn_back">Back</button><button id="btn_continue">Next</button><span id="gate_msg"></span></div>
+  </div>
+  <div id="progress"></div>
+</header>
+<main id="screen"></main>
+<div id="edit_dialog" class="modal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="edit_msg">
+  <p id="edit_msg"></p><div class="modalbtns"><button id="edit_ok">Continue</button><button id="edit_cancel">Cancel</button></div></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/CSS2DRenderer.js"></script>
+<script src="data/nescs_map.js"></script>
+<script src="data/texts.js"></script>
+<script src="data/texts_v2.js"></script>
+<script src="data/texts_v3.js"></script>
+<script src="data/task10_feedback.js"></script>
+<script src="data/tillamook_example.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/fegs_parser.js"></script>
+<script src="js/ui_core.js"></script>
+<script src="js/ui_feedback.js"></script>
+<script src="js/ui_stage0.js"></script>
+<script src="js/ui_stage1.js"></script>
+<script src="js/ui_stage2.js"></script>
+<script src="js/ui_stage3.js"></script>
+<script src="js/ui_stage4.js"></script>
+<script src="js/ui_stage5.js"></script>
+<script src="js/ui_stage7.js"></script>
+<script src="js/downloads.js"></script>
+<script>
+  document.getElementById('warn_banner').textContent = window.TEXTS.banner;
+  window.APP.renderNav();
+  window.APP.go('1.1');
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+{
+ "description": "Tillamook example alternatives (from v3 Alternatives sheet) and the two AHP members of the v3 AHP sheet. Judgment order: X/Y, X/Z, X/L, Y/Z, Y/L, Z/L (value = first over second, Saaty 1/9..9).",
+ "level": "subcategory",
+ "alternatives": [
+  {
+   "name": "Flood-Resilient Local Access",
+   "code": "FRLA",
+   "description": "Raise the flood-prone road segment, upgrade culverts and tide gates, reinforce the levee",
+   "X": [
+    {
+     "target": "County Agencies",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Road access and evacuation for the county"
+    },
+    {
+     "target": "Rural Resident Neighbors",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Raised road protects neighbors' access"
+    },
+    {
+     "target": "Commuters",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Daily commute on Burton-Fraser Road"
+    }
+   ],
+   "Y": [
+    {
+     "target": "Transporters of People",
+     "rating": 1,
+     "grade": "A",
+     "evidence": "Road segment open during high tides"
+    },
+    {
+     "target": "Transporters of Goods",
+     "rating": 1,
+     "grade": "A",
+     "evidence": "Freight route kept open"
+    },
+    {
+     "target": "Residential Property Owners",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "Fewer flooded driveways next to the road"
+    }
+   ],
+   "Z": [
+    {
+     "target": "Flooding",
+     "rating": 1,
+     "grade": "E",
+     "evidence": "Raised road above FEMA flood zone (NFHL)"
+    },
+    {
+     "target": "Water Movement",
+     "rating": 0.33,
+     "grade": "E",
+     "evidence": "Tide gates limit tidal exchange (NOAA tide levels)"
+    },
+    {
+     "target": "Water Quality",
+     "rating": 0.33,
+     "grade": "E",
+     "evidence": "Limited filtering behind the levee (How's My Waterway listing)"
+    }
+   ]
+  },
+  {
+   "name": "Biodiversity-focused Tidal Wetland Restoration",
+   "code": "BWR",
+   "description": "Breach the levees, widen tidal passages, abandon the road segment",
+   "X": [
+    {
+     "target": "TEP & Partners",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Restoration partners lead the project"
+    },
+    {
+     "target": "NCLC Site Landowners",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Site landowner conservation goal"
+    },
+    {
+     "target": "Funders",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "Funders support tidal restoration, less road protection"
+    }
+   ],
+   "Y": [
+    {
+     "target": "People Who Care",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Full tidal wetland restoration"
+    },
+    {
+     "target": "Researchers",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "New research site for tidal restoration"
+    },
+    {
+     "target": "Anglers",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "More salmon rearing habitat; fishing outside the site"
+    }
+   ],
+   "Z": [
+    {
+     "target": "Edible Fauna",
+     "rating": 1,
+     "grade": "E",
+     "evidence": "Salmon rearing habitat (StreamNet distribution)"
+    },
+    {
+     "target": "Ecological Condition",
+     "rating": 1,
+     "grade": "E",
+     "evidence": "Whole 73 acres returns to tidal wetland (NWI)"
+    },
+    {
+     "target": "Fauna Community",
+     "rating": 1,
+     "grade": "E",
+     "evidence": "Wetland fauna community recovers (EnviroAtlas evidence)"
+    }
+   ]
+  },
+  {
+   "name": "Education and Recreation Hybrid Restoration",
+   "code": "E&RH",
+   "description": "Partial tidal reconnection, raised road edge, trail, viewing platform, outdoor classroom",
+   "X": [
+    {
+     "target": "TEP & Partners",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "Partners co-lead the education program"
+    },
+    {
+     "target": "Tillamook Shooters Association",
+     "rating": 0.67,
+     "grade": "J",
+     "evidence": "Neighbor land next to the trail"
+    },
+    {
+     "target": "County Agencies",
+     "rating": 0.33,
+     "grade": "J",
+     "evidence": "County keeps part of the road"
+    }
+   ],
+   "Y": [
+    {
+     "target": "Students and Educators",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Outdoor classroom on site"
+    },
+    {
+     "target": "Experiencers / Viewers",
+     "rating": 1,
+     "grade": "J",
+     "evidence": "Trail and viewing platform"
+    },
+    {
+     "target": "People Who Care",
+     "rating": 0.33,
+     "grade": "J",
+     "evidence": "Partial restoration"
+    }
+   ],
+   "Z": [
+    {
+     "target": "Viewscapes",
+     "rating": 1,
+     "grade": "A",
+     "evidence": "Viewing platform over the wetland"
+    },
+    {
+     "target": "Open Space",
+     "rating": 0.67,
+     "grade": "A",
+     "evidence": "Trail opens part of the site"
+    },
+    {
+     "target": "Flooding",
+     "rating": 0.33,
+     "grade": "E",
+     "evidence": "Raised road edge only"
+    }
+   ]
+  }
+ ],
+ "ahp_members": [
+  [
+   0.5,
+   0.3333333333333333,
+   2,
+   0.5,
+   2,
+   3
+  ],
+  [
+   1,
+   0.5,
+   3,
+   0.3333333333333333,
+   1,
+   2
+  ]
+ ]
+}

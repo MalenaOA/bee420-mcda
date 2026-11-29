@@ -1,0 +1,194 @@
+[
+ {
+  "code": "CA1",
+  "name": "cat A1",
+  "X": [
+   {
+    "target": "County Agencies",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Rural Resident Neighbors",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Commuters",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Y": [
+   {
+    "target": "Transportation",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Governmental / Municipal / Residential",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Recreational",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Z": [
+   {
+    "target": "Composite (and Extreme Events)",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Water",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Fauna",
+    "rating": 0.11,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ]
+ },
+ {
+  "code": "CA2",
+  "name": "cat A2",
+  "X": [
+   {
+    "target": "TEP & Partners",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "NCLC Site Landowners",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Funders",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Y": [
+   {
+    "target": "Non-Use",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Learning",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Recreational",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Z": [
+   {
+    "target": "Fauna",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Composite (and Extreme Events)",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Flora",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ]
+ },
+ {
+  "code": "CA3",
+  "name": "cat A3",
+  "X": [
+   {
+    "target": "TEP & Partners",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Tillamook Shooters Association",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "County Agencies",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Y": [
+   {
+    "target": "Learning",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Recreational",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Non-Use",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ],
+  "Z": [
+   {
+    "target": "Composite (and Extreme Events)",
+    "rating": 1,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Water",
+    "rating": 0.67,
+    "grade": "J",
+    "evidence": "x"
+   },
+   {
+    "target": "Flora",
+    "rating": 0.33,
+    "grade": "J",
+    "evidence": "x"
+   }
+  ]
+ }
+]
