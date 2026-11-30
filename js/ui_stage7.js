@@ -123,7 +123,7 @@
     show: function (el) {
       var names = Object.keys(APP.DL_FILES).filter(function (n) { return APP.DL_FILES[n].t10; });
       el.innerHTML = '<h4>Download for Task 10</h4><p>Files are named <code>' + esc(slug()) + '_...</code>. Each file is also offered in the step that produces it; the other CSV files (inputs, tables and calculations) are offered only in their own step as optional downloads. See README_CSV.txt for the columns of every file.</p>'  + APP.dlBlock(names) + '<p class="note" id="dl_status"></p>' +
-        '<h4>Feedback for the Task 10 final report</h4><p class="note">The same boxes appear in the right column of the steps that feed each section; they are also written into the report notes.</p><div id="fb_all">' + APP.feedbackAllHtml() + '</div>';
+        '<h4>Feedback for final report</h4><p class="note">The same boxes appear in the right column of the steps that feed each section; they are also written into the report notes.</p><div id="fb_all">' + APP.feedbackAllHtml() + '</div>';
       names.forEach(function (n) { $('dl_' + n).onclick = function () { APP.dlRun(n, function (t) { $('dl_status').textContent = t; }); }; });
     },
     checks: function () {

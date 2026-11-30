@@ -43,9 +43,9 @@
   var STEP_INFO = {
     show: function (el) {
       var i = S.info;
-      el.innerHTML = '<div class="to-left" id="form_info"><p class="note" id="note_reset01">Everything in this step (course, team, project information and the FST file) is locked when you confirm the step. To change it later use the Edit button; the page then names the steps that are reset and asks you to confirm.</p><label for="sel_course">Course section</label><select id="sel_course"><option value="">(choose)</option><option value="BEE 420"' + (i.course === 'BEE 420' ? ' selected' : '') + '>BEE 420 (undergraduate team)</option><option value="BEE 520"' + (i.course === 'BEE 520' ? ' selected' : '') + '>BEE 520 (graduate, individual)</option></select>' +
+      el.innerHTML = '<div class="to-left" id="form_info"><label for="sel_course">Course section</label><select id="sel_course"><option value="">(choose)</option><option value="BEE 420"' + (i.course === 'BEE 420' ? ' selected' : '') + '>BEE 420</option><option value="BEE 520"' + (i.course === 'BEE 520' ? ' selected' : '') + '>BEE 520</option></select>' +
         '<div id="members_box"></div>' +
-        '<label for="project_name">Project name (the same name must be used in the FEGS Scoping Tool)</label><input type="text" id="project_name" maxlength="' + LIM.project + '" value="' + esc(i.project) + '">' +
+        '<label for="project_name">Project name (must be the same as the FST project file)</label><input type="text" id="project_name" maxlength="' + LIM.project + '" value="' + esc(i.project) + '">' +
         '<label for="decision_question">Decision question</label><textarea id="decision_question" maxlength="' + LIM.question + '">' + esc(i.question) + '</textarea>' +
         '<label for="bound_spatial">Spatial boundary</label><textarea id="bound_spatial" maxlength="' + LIM.boundary + '">' + esc(i.spatial) + '</textarea>' +
         '<label for="bound_temporal">Temporal boundary</label><textarea id="bound_temporal" maxlength="' + LIM.boundary + '">' + esc(i.temporal) + '</textarea>' +
@@ -113,11 +113,24 @@
       el.innerHTML = APP.table('tbl_file_summary', ['Item', 'Value'], rows);
     }
   }
+  // "Use the Tillamook example": the practice file (embedded in data/tillamook_fegs.js) goes through the same parser and checks as an upload
+  var TILL_INFO = { question: 'How should the Tillamook partners choose a strategy that keeps the Burton-Fraser Road open while restoring tidal wetland habitat at the Tillamook River Wetlands?',
+    spatial: 'The Tillamook River Wetlands site, the Burton-Fraser Road corridor and the adjacent reach of the Tillamook River.', temporal: 'Design and permitting now, monitoring for 20 years.',
+    functional: 'Flood protection, road access, tidal wetland habitat and fish passage, farming and public access.' };
+  function useTillamook() {
+    var text = window.TILLAMOOK_FEGS, i = S.info;
+    if (!text) return;
+    i.course = 'BEE 420'; i.nMembers = 2; i.members = ['Tillamook example 1', 'Tillamook example 2'];
+    i.question = TILL_INFO.question; i.spatial = TILL_INFO.spatial; i.temporal = TILL_INFO.temporal; i.functional = TILL_INFO.functional;
+    loadText('tillamook_example.fegs', text);
+    i.project = (APP.project && APP.project.projectName) || '';
+    APP.rerenderShow();
+  }
   var STEP_FILE = {
     show: function (el) {
       var f = S.file;
       el.innerHTML = '<div class="to-left" id="form_file"><label for="file_fegs">FST project file (.fegs)</label><input type="file" id="file_fegs" accept=".fegs,.json"> <span class="note" id="file_name"></span>' +
-        '<p class="note">The file is read in your browser only. To replace it, choose another file (all later results are recalculated).</p><p class="note"><a id="link_practice" href="test_files/tillamook_example.fegs" download>Download the Tillamook practice file (tillamook_example.fegs)</a>, then choose it above to try the website. Files that you download from the website start with the name of your FST project.</p></div><div id="summary_1_1"></div>';
+        '<p class="note">The file is read in your browser only. To replace it, choose another file (all later results are recalculated).</p><p><button type="button" id="btn_use_tillamook">Use the Tillamook example</button></p><p class="note">Loads the practice project of the class activity and fills in this step; you still confirm it. Files that you download from the website start with the name of your FST project.</p></div><div id="summary_1_1"></div>';
       $('file_fegs').onchange = function (e) {
         var file = e.target.files[0];
         if (!file) return;
@@ -126,6 +139,7 @@
         r.onerror = function () { S.file = { name: file.name, text: '', parsed: FEGS.parse('') }; APP.project = null; APP.res = null; renderSummary(); APP.refresh(); };
         r.readAsText(file);
       };
+      $('btn_use_tillamook').onclick = useTillamook;
       renderSummary();
     },
     checks: function () {

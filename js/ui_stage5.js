@@ -220,12 +220,12 @@
   }
   APP.robustStatements = function () {
     var rb = robustness(), pre = APP.is520() ? '[Required for BEE 520] ' : '', o = [];
-    o.push(pre + fill(T.say['G1a'], { a: rb.codeW, list: rb.targets.filter(function (t) { return t[0] === rb.codeW; }).map(function (t) { return t[2] + ' (' + t[3] + (t[4] ? ', ' + t[4] : ', no indicator') + ')'; }).join('; '), b: rb.codeR, list2: rb.targets.filter(function (t) { return t[0] === rb.codeR; }).map(function (t) { return t[2] + ' (' + t[3] + (t[4] ? ', ' + t[4] : ', no indicator') + ')'; }).join('; ') }));
+    var tw = rb.targets.filter(function (t) { return t[0] === rb.codeW; }), nd = tw.filter(function (t) { return t[4] === 'A' || t[4] === 'E'; }).length;
+    o.push(pre + fill(T.say['G1a'], { a: rb.codeW, b: rb.codeR, nd: nd, nTot: tw.length }));
     var desc = rb.most ? rb.most.alt + ', ' + rb.most.axis + ' target ' + rb.most.target + ', rating ' + rb.most.from + ' to ' + rb.most.to : 'none';
-    o.push(pre + fill(rb.nA + rb.nT > 0 ? T.say['G1b'] : T.say['G1b_none'], { nA: rb.nA, nTotal: rb.tested, nT: rb.nT, desc: desc }) + ratingsText(rb));
+    o.push(pre + fill(rb.nA + rb.nT > 0 ? T.say['G1b'] : T.say['G1b_none'], { nA: rb.nA, nTotal: rb.tested, nT: rb.nT, desc: desc }));
     o.push(pre + (rb.nearest ? fill(T.say['G1c_ahp'], { who: rb.nearest.who, a: rb.codeW, crit: rb.nearest.crit, wstar: f4(rb.nearest.star), w: f4(rb.nearest.now), dir: rb.nearest.dir }) : fill(T.say['G1c_ahp_none'], { a: rb.codeW })));
     o.push(pre + (rb.nearestT ? fill(T.say['G1c_top'], { who: rb.nearestT.whoT, a: rb.codeTW, crit: rb.nearestT.crit, wstar: f4(rb.nearestT.tstar), w: f4(rb.nearestT.nowT), dir: rb.nearestT.tdir }) : fill(T.say['G1c_top_none'], { a: rb.codeTW })));
-    o.push(pre + robustStatement(rb));
     return o;
   };
 
@@ -237,6 +237,7 @@
       el.innerHTML = '<h4>Final comparison (scores are not comparable between methods; compare ranks)</h4>' + APP.table('tbl_comparison', ['Code', 'Alternative', 'AHP priority', 'AHP rank', 'TOPSIS closeness C', 'TOPSIS rank'], rows, [2, 3, 4, 5]) +
         '<p class="note" id="cmp_weights">AHP weights: ' + wtxt(A.carried(k.c.r).res.w) + '. TOPSIS weights: ' + wtxt(k.c.w) + ' (' + esc(k.c.source) + ').</p>' +
         '<p id="cmp_counts">' + esc(A.countText(k.c.r)) + '.</p>' +
+        (T.methodTable ? '<h4>Which question does each method answer?</h4><div class="scrollx">' + APP.table('tbl_howto', T.methodTable.head, T.methodTable.rows) + '</div>' : '') +
         '<p class="viewctl"><button id="btn_more_members"' + (add > 0 ? '' : ' disabled') + '>' + (add > 0 ? 'Return to Step 5.2 to add ' + add + ' more outside member' + (add === 1 ? '' : 's') : 'No more outside groups to add.') + '</button><br><span class="note" id="more_note">' + (add > 0 ? og.remaining + ' outside group' + (og.remaining === 1 ? ' is' : 's are') + ' still available.' : 'Every group that is not targeted and has a stake is already an outside member.') + '</span></p>' + robustHtml();
       $('btn_more_members').onclick = function () {
         var og2 = A.outsideGroups(k.c.r), a2 = Math.min(2, og2.remaining); if (a2 < 1) return;

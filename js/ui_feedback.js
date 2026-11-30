@@ -1,4 +1,5 @@
-/* Task 10 feedback boxes (data/task10_feedback.js): one box per final-report section, three points each, in the right column. */
+/* Task 10 feedback boxes (data/task10_feedback.js): one box per final-report section in the right column, titled "Feedback for final report".
+   Every bullet is {Task 10 content bullet} + {advice}; the last bullet is the "Visualization(s):" line of the section. */
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, esc = APP.esc, E = window.ENGINE, DB = window.TASK10 || { sections: [] };
@@ -31,14 +32,15 @@
     return t;
   }
   function fill(s, t) { return s.replace(/\{(\w+)\}/g, function (m, k) { return t[k] ? '{' + t[k] + '}' : m; }); }
-  function points(sec, t) {
-    return [['Inputs', fill(sec.inputs, t)], ['Figures', fill(sec.figures, t)], ['Synthesis', fill(sec.q, t)]];
+  function bullets(sec, t) {
+    var out = sec.items.map(function (it) { return '{' + it.c + '} + {' + fill(it.a, t) + '}'; });
+    if (sec.vis) out.push('{' + sec.vis.c + '} + {' + fill(sec.vis.a, t) + '}');
+    return out;
   }
+  function subtitle(sec) { return 'Section ' + sec.num + ': ' + sec.title; }
   function boxHtml(sec, t) {
-    var p = points(sec, t);
-    return '<section class="part fbbox" id="fb_' + sec.id + '"><h3>Feedback for final report section ' + sec.num + ': ' + esc(sec.title) + '</h3><ol>' +
-      '<li><b>1) Inputs.</b> ' + esc(p[0][1]) + '</li><li><b>2) Figures.</b> ' + esc(p[1][1]) + '</li>' +
-      '<li><b>3) Synthesis.</b> ' + esc(fill(sec.q, t)) + '</li></ol></section>';
+    return '<section class="part fbbox" id="fb_' + sec.id + '"><h3>Feedback for final report<span class="sub">' + esc(subtitle(sec)) + '</span></h3><ul>' +
+      bullets(sec, t).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></section>';
   }
   APP.feedbackHtml = function (step) {
     if (step === '8') return '';
@@ -50,15 +52,12 @@
     return DB.sections.map(function (s) { return boxHtml(s, t); }).join('');
   };
   APP.feedbackText = function () {
-    var t = tokens(), L = ['FEEDBACK FOR THE TASK 10 FINAL REPORT (one box per final-report section; three points each)', ''];
+    var t = tokens(), L = ['FEEDBACK FOR FINAL REPORT (one box per final-report section; each bullet is {content of the final report} + {advice})', ''];
     DB.sections.forEach(function (s) {
-      var p = points(s, t);
-      L.push('Section ' + s.num + ': ' + s.title + ' (shown in step' + (s.steps.length > 1 ? 's ' : ' ') + s.steps.join(', ') + ')');
-      L.push('  1) Inputs: ' + p[0][1]);
-      L.push('  2) Figures: ' + p[1][1]);
-      L.push('  3) Synthesis: ' + fill(s.q, t));
+      L.push(subtitle(s) + ' (shown in step' + (s.steps.length > 1 ? 's ' : ' ') + s.steps.join(', ') + ')');
+      bullets(s, t).forEach(function (b) { L.push('  - ' + b); });
       L.push('');
     });
-    return APP.plain(L.join('\r\n'));
+    return L.join('\r\n');
   };
 })();

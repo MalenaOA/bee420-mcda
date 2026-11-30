@@ -227,7 +227,7 @@
   APP.steps['4.1'] = {
     show: function (el) {
       ensure();
-      var h = (isTillamook() ? '<p id="example_box"><button type="button" id="btn_load_example">Load the Tillamook example alternatives</button><br><span class="note">Class activity (Lecture 18): fills steps 4.1 and 4.2 with the three alternatives FRLA, BWR and E&RH: targets, indicators, data sources, ratings, evidence grades (A = area accounting, E = published evidence, J = team judgment), evidence, effects and open data. You can edit everything afterwards.</span></p>' : '') + '<p class="note" id="note_reset">After you confirm this step it is locked; use Edit to change it (the page names the steps that are reset first). Your AHP judgments are kept.</p>' +
+      var h = (isTillamook() ? '<p id="example_box"><button type="button" id="btn_load_example">Load the Tillamook example alternatives</button><br><span class="note">Class activity (Lecture 18): fills steps 4.1 and 4.2 with the three alternatives FRLA, BWR and E&RH: targets, indicators, data sources, ratings, evidence grades (A = area accounting, E = published evidence, J = team judgment), evidence, effects and open data. You can edit everything afterwards.</span></p>' : '') +
         '<p><label for="num_alts" style="display:inline">Number of alternatives (3 to 5): </label><select id="num_alts" style="width:auto">';
       for (var n = 3; n <= 5; n++) h += '<option value="' + n + '"' + (n === S.nAlts ? ' selected' : '') + '>' + n + '</option>';
       h += '</select></p>';
@@ -328,7 +328,7 @@
   APP.steps['4.2'] = {
     show: function (el) {
       ensure(); syncRatings();
-      var left = '<p class="note" id="note_reset32">After you confirm this step it is locked; use Edit to change it (the page names the steps that are reset first). Your AHP judgments are kept. Each alternative is one card: the first card with missing fields opens automatically.</p>' + csvBlock(2, 'Table 2', T2_HEAD), firstOpen = -1;
+      var left = '<p class="note" id="note_cards">Each alternative is one card: the first card with missing fields opens automatically.</p>' + csvBlock(2, 'Table 2', T2_HEAD), firstOpen = -1;
       S.alts.forEach(function (a, k) { if (firstOpen < 0 && !altComplete(a)) firstOpen = k; });
       S.alts.forEach(function (a, k) {
         var K = k + 1, tg = altTargets(a);
@@ -440,7 +440,7 @@
     }
     function label(t, x, y, z, full) { var d = document.createElement('div'); d.className = 'label3d'; d.textContent = !full && t.length > 22 ? t.slice(0, 21) + '...' : t; d.title = t; var o = new THREE.CSS2DObject(d); o.position.set(x, y, z); return o; }
     ['X', 'Y', 'Z'].forEach(function (A) { cat[A].forEach(function (it, k) { scene.add(barMesh(A, it.min, it.max, 0.02, -0.02, k % 2 ? 0x006A8E : 0x7FB3C6, 1)); }); });
-    scene.add(label('X stakeholder groups', 0.5, -0.12, 1.12, 1)); scene.add(label('Y beneficiaries', -0.16, 1.06, -0.05, 1)); scene.add(label('Z environmental attributes', 1.12, -0.12, 0.5, 1));
+    scene.add(label('X stakeholder groups', 0.5, -0.12, 1.12, 1)); scene.add(label('Y beneficiaries', -0.16, 1.06, -0.05, 1)); scene.add(label('Z environmental attributes', 0.98, -0.14, 0.5, 1));
     var dyn = new THREE.Group(); scene.add(dyn);
     var vis = r.evals.map(function () { return true; }), sel = null, sysOn = true, picks = [];
     var uq = r.evals.map(function (e, k) { return uniqueTargets(r, k); });
@@ -573,7 +573,7 @@
   APP.coopHtml = function (step) {
     if (step !== '4.3') return '';
     var L = APP.coopLines(); if (!L) return '';
-    return '<section class="part" id="sec_coop" style="border-left-color:#8E46A6"><h3>Discuss in your report (BEE 520)</h3><p>Task 9.5 (graduate) asks what the overlaps mean for cooperation or conflict among the targeted stakeholder groups. In your run:</p><ul>' + L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
+    return '<section class="part" id="sec_coop" style="border-left-color:#8E46A6"><h3>Discuss in your report (BEE 520)</h3><p>' + esc(window.TEXTS.coopIntro) + '</p><ul>' + L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
       '</ul><p>Which targeted groups would cooperate (alternatives that target the same groups), and which would compete (the same beneficiaries or environmental attributes with different effects)? Which targets have no connection in the FEGS profiles, and whose interests are left out? Use these sentences and the link tables of the selected alternative as evidence.</p></section>';
   };
   APP.coopText = function () {

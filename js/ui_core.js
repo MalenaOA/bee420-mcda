@@ -9,7 +9,7 @@
     current: '1.1',
     state: {
       info: { course: '', nMembers: 3, members: [], project: '', question: '', spatial: '', temporal: '', functional: '' },
-      file: null, seed: 0, done: {}, confirm: {}, ack: {},
+      file: null, seed: 0, done: {}, confirm: {}, ack: {}, checked: {},
       ui: { b1: 'category', b2: 'category', levelY: 'category', levelZ: 'category', cell: null, hidden: {} },
       statements: {}, notes: [], warnNotes: {}
     },
@@ -69,7 +69,7 @@
   // simple horizontal bars: items [{label, value, text, fill}]
   APP.barChart = function (id, title, items, opt) {
     opt = opt || {};
-    var fs = opt.font || 12, bh = 20, gap = 5, max = 0, lw = 0, textW = 0;
+    var fs = opt.font || 16, bh = 20, gap = 5, max = 0, lw = 0, textW = 0;
     items.forEach(function (i) { if (i.value > max) max = i.value; lw = Math.max(lw, tw(i.label, fs)); textW = Math.max(textW, tw(i.text || '', fs + 1)); });
     lw = Math.min(700, lw + 10);
     var bw = opt.barW || 460, W = lw + bw + textW + 20, ax = axis(lw, 8 + items.length * (bh + gap), bw, max, opt.xLabel || 'Measure of relative priority', fs), H = 8 + items.length * (bh + gap) + 48;
@@ -85,7 +85,7 @@
   // horizontal stacked bars: rows [{label, segs:[number...]}], keys = segment names (legend below the axis)
   APP.stackedChart = function (id, title, rows, keys, opt) {
     opt = opt || {};
-    var fs = opt.font || 12, bh = 18, gap = 5, max = 0, lw = 0;
+    var fs = opt.font || 16, bh = 18, gap = 5, max = 0, lw = 0;
     rows.forEach(function (r) { var t = 0; r.segs.forEach(function (v) { t += v; }); r.total = t; if (t > max) max = t; lw = Math.max(lw, tw(r.label, fs)); });
     lw = Math.min(700, lw + 10);
     var bw = opt.barW || 520, W = lw + bw + 70, colW = 0;
@@ -113,7 +113,7 @@
   // pie chart: items [{label, value}] (largest first); labels outside with leader lines: "Label (12.3%)"
   APP.pieChart = function (id, title, items, opt) {
     opt = opt || {};
-    var fs = opt.font || 12, r = opt.radius || 120, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
+    var fs = opt.font || 16, r = opt.radius || 120, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
     its.forEach(function (i) { tot += i.value; });
     its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(i.txt, fs)); });
     var cx = lw + r + 40, cy = r + 30, W = 2 * cx, H = 2 * r + 60, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
@@ -146,7 +146,7 @@
   // ------------------------------------------------------------- gating and invalidation
   APP.idx = function (step) { return APP.STEPS.indexOf(step); };
   APP.invalidateFrom = function (step) {
-    for (var i = APP.idx(step); i < APP.STEPS.length; i++) { var id = APP.STEPS[i]; S.done[id] = false; S.confirm[id] = null; S.ack[id] = false; delete S.statements[id]; }
+    for (var i = APP.idx(step); i < APP.STEPS.length; i++) { var id = APP.STEPS[i]; S.done[id] = false; S.confirm[id] = null; S.ack[id] = false; S.checked[id] = false; delete S.statements[id]; }
     APP.renderNav();
   };
   APP.allowed = function (step) {
@@ -172,12 +172,12 @@
     var m = APP.steps[step], el = APP.$('screen');
     var how = APP.howtoFor(step);
     var tips = (APP.coopHtml ? APP.coopHtml(step) : '') + (APP.feedbackHtml ? APP.feedbackHtml(step) : '');
-    el.innerHTML = '<h2 id="step_title">' + (step.indexOf('.') < 0 ? 'Stage ' + step : 'Step ' + step) + ': ' + esc(T.stepNames[step]) + ' <span class="note">(' + esc(String(T.stepTasks[step]).replace(/\s*\(([^()]*)\)/g, ', $1')) + ')</span></h2>' +
+    var task = step === '1.1' ? '' : ' <span class="note">(' + esc(String(T.stepTasks[step]).replace(/\s*\(([^()]*)\)/g, ', $1')) + ')</span>';
+    el.innerHTML = '<h2 id="step_title">' + (step.indexOf('.') < 0 ? 'Stage ' + step : 'Step ' + step) + ': ' + esc(T.stepNames[step]) + task + '</h2>' +
       '<div class="cols">' +
       '<aside class="col" id="col_left">' + part('sec_inputs', 'Inputs', '<div id="lock_note"></div><div id="inputs_body"></div>') + part('sec_confirm', 'Confirm', '<div id="confirm_body"></div>') + '</aside>' +
-      '<div class="col" id="col_centre">' + part('sec_check', 'Check', '<div id="check_body"></div>') + part('sec_show', 'Results', '<div id="show_body"></div>') + '</div>' +
-      '<aside class="col" id="col_right">' + part('sec_how', 'How to read it', how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '')) +
-        part('sec_say', 'What your results say', '<div id="say_body" class="say"></div>') + tips + '</aside></div>';
+      '<div class="col" id="col_centre">' + part('sec_show', 'Results', '<div id="show_body"></div>') + part('sec_check', 'Check', '<div id="check_body"></div>') + '</div>' +
+      '<aside class="col" id="col_right">' + part('sec_how', 'How to read your results', how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '') + '<div id="say_body" class="say"></div>') + tips + '</aside></div>';
     m.show(APP.$('show_body'));
     APP.place();
     APP.refresh();
@@ -204,7 +204,7 @@
   APP.applyLock = function () {
     var step = APP.current, locked = APP.isLocked(step), box = APP.$('lock_note');
     if (box) {
-      box.innerHTML = locked ? '<div class="lockbox" id="lockbox"><b>Confirmed: this step is read-only.</b><br><button id="btn_edit" class="viewctl" type="button">Edit this step</button></div>' : '';
+      box.innerHTML = locked ? '<div class="lockbox" id="lockbox"><b>Confirmed: this step is read-only.</b><br><button id="btn_edit" class="viewctl" type="button">Edit this step</button></div>' : (step === '8' ? '' : '<p class="note" id="lock_line">' + esc(T.lockLine) + '</p>');
       if (locked) APP.$('btn_edit').onclick = function () { APP.askEdit(step); };
     }
     var root = APP.$('screen');
@@ -238,42 +238,52 @@
     APP.askConfirm(APP.editMessage(step), function () { APP.invalidateFrom(step); APP.dirty = true; if (APP.cube && APP.cube.dispose) { APP.cube.dispose(); APP.cube = null; } APP.go(step); });
   };
 
-  // check panel: errors on top in a red box, then warnings and info, OK checks folded into one line
+  // check panel: nothing is shown before the student ticks the confirmation; when the box is ticked the checks run:
+  // errors untick the box and are listed (errors first), warnings need an acknowledgement, all OK shows the passed line.
   APP.refresh = function () {
     var step = APP.current, m = APP.steps[step];
     if (!m) return;
     var checks = APP.stepChecks(step), id = step.replace('.', '_');
     var errs = checks.filter(function (c) { return c.severity === 'error'; }).length;
     var warns = checks.filter(function (c) { return c.severity === 'warn'; }).length;
+    S.checked = S.checked || {};
+    var ticked = !!(S.confirm[step] && S.confirm[step][0]);
+    if (ticked && errs && !S.done[step]) { S.confirm[step][0] = false; ticked = false; S.checked[step] = true; }
+    var shown = !!(S.checked[step] || S.done[step]);
     var tags = { ok: 'OK', warn: 'WARNING', error: 'FAILED', info: 'INFO' };
     function li(c, i) { return '<li class="' + c.severity + '" id="check_' + id + '_' + i + '"><span class="tag">' + tags[c.severity] + '</span>' + esc(c.msg) + (c.fix && c.severity !== 'ok' ? '<span class="fix">How to fix: ' + esc(c.fix) + '</span>' : '') + '</li>'; }
-    function group(sev, cls, title) {
+    function group(sev, head) {
       var rows = checks.map(function (c, i) { return c.severity === sev ? li(c, i) : ''; }).join('');
-      return rows ? '<div class="' + cls + '" id="check_box_' + sev + '">' + (title ? '<h4>' + title + '</h4>' : '') + '<ul class="checks">' + rows + '</ul></div>' : '';
+      return rows ? '<div id="check_box_' + sev + '">' + (head ? '<p class="note"><b>' + head + '</b></p>' : '') + '<ul class="checks">' + rows + '</ul></div>' : '';
     }
     var nsub = checks.filter(function (c) { return c.id === 'attr_profile_missing' && c.severity === 'error'; }).length;
     var nok = checks.filter(function (c) { return c.severity === 'ok'; }).length;
     var okRows = checks.map(function (c, i) { return c.severity === 'ok' ? li(c, i) : ''; }).join('');
     var okLine = okRows ? '<details class="okline" id="check_box_ok"><summary>' + (errs || warns ? nok + ' check(s) passed' : (nok === 1 ? 'All checks passed (1 check)' : 'All ' + nok + ' checks passed')) + '</summary><ul class="checks">' + okRows + '</ul></details>' : '';
     S.seen = S.seen || []; S.cur = S.cur || {}; S.cur[step] = checks.filter(function (c) { return c.severity === 'error' || c.severity === 'warn'; }).map(function (c) { return c.msg; });
-    var skipForm = /^(Choose the course|Project name:|Decision question:|Spatial boundary|Temporal boundary|Functional boundary|Every team member|Two members|No FST project file|Member \d+ name)/;
-    checks.forEach(function (c) { var keep = c.severity === 'warn' || step.indexOf('2.') === 0 || (step === '1.1' && !skipForm.test(c.msg)) || /inconsistent|not below 0\.10|Neither/.test(c.msg); if (keep && (c.severity === 'error' || c.severity === 'warn') && !S.seen.some(function (x) { return x.step === step && x.msg === c.msg; })) S.seen.push({ step: step, sev: c.severity, msg: c.msg, fix: c.fix || '', status: 'open' }); });
-    APP.$('check_body').innerHTML = '<div id="check_list">' + group('error', 'errbox', 'Problems to fix (' + (nsub ? (errs - nsub > 0 ? (errs - nsub) + ' summary + ' : '') + nsub + ' beneficiar' + (nsub === 1 ? 'y' : 'ies') : errs) + '): the step is blocked until they are fixed') + group('warn', 'warnbox', 'Warnings') + group('info', 'infobox', '') + okLine + '</div><p class="note" id="check_summary">' + errs + ' failed, ' + warns + ' warning(s).</p>';
+    if (shown) {
+      var skipForm = /^(Choose the course|Project name:|Decision question:|Spatial boundary|Temporal boundary|Functional boundary|Every team member|Two members|No FST project file|Member \d+ name)/;
+      checks.forEach(function (c) { var keep = c.severity === 'warn' || step.indexOf('2.') === 0 || (step === '1.1' && !skipForm.test(c.msg)) || /inconsistent|not below 0\.10|Neither/.test(c.msg); if (keep && (c.severity === 'error' || c.severity === 'warn') && !S.seen.some(function (x) { return x.step === step && x.msg === c.msg; })) S.seen.push({ step: step, sev: c.severity, msg: c.msg, fix: c.fix || '', status: 'open' }); });
+      APP.$('check_body').innerHTML = '<div id="check_list">' + group('error', 'Problems to fix (' + (nsub ? (errs - nsub > 0 ? (errs - nsub) + ' summary + ' : '') + nsub + ' beneficiar' + (nsub === 1 ? 'y' : 'ies') : errs) + '): the step is blocked until they are fixed.') + group('warn', 'Warnings') + group('info', '') + okLine + '</div><p class="note" id="check_summary">' + errs + ' failed, ' + warns + ' warning(s).</p>';
+    } else {
+      APP.$('check_body').innerHTML = '<p class="note" id="check_pending">' + esc(T.checkPending) + '</p>';
+    }
     // confirm
     var conf = [APP.confirmText(step)];
     var box = '';
     conf.forEach(function (t, i) {
       var on = S.confirm[step] && S.confirm[step][i];
-      box += '<label style="font-weight:normal"><input type="checkbox" id="confirm_' + id + '_' + (i + 1) + '"' + (on ? ' checked' : '') + (errs ? ' disabled' : '') + '> ' + esc(t) + '</label>';
+      box += '<label><input type="checkbox" id="confirm_' + id + '_' + (i + 1) + '"' + (on ? ' checked' : '') + '> ' + esc(t) + '</label>';
     });
-    if (warns) box += '<label style="font-weight:normal"><input type="checkbox" id="confirm_' + id + '_warn"' + (S.ack[step] ? ' checked' : '') + (errs ? ' disabled' : '') + '> ' + esc(T.confirmWarnings) + '</label>';
-    if (warns && step !== '2.3' && step !== '2.4') box += '<label for="warn_note_' + id + '" style="font-weight:normal">Optional: explain the warning in your own words (it goes into the report notes).</label><textarea id="warn_note_' + id + '" class="wide" maxlength="600"' + (errs ? ' disabled' : '') + '>' + esc(S.warnNotes[step] || '') + '</textarea>';
+    var showAck = warns && shown && ticked;
+    if (showAck) box += '<label><input type="checkbox" id="confirm_' + id + '_warn"' + (S.ack[step] ? ' checked' : '') + '> ' + esc(T.confirmWarnings) + '</label>';
+    if (showAck && step !== '2.3' && step !== '2.4') box += '<label for="warn_note_' + id + '">Optional: explain the warning in your own words (it goes into the report notes).</label><textarea id="warn_note_' + id + '" class="wide" maxlength="600">' + esc(S.warnNotes[step] || '') + '</textarea>';
     APP.$('confirm_body').innerHTML = box;
-    if (warns && APP.$('warn_note_' + id)) APP.$('warn_note_' + id).oninput = function (e) { S.warnNotes[step] = e.target.value; };
+    if (showAck && APP.$('warn_note_' + id)) APP.$('warn_note_' + id).oninput = function (e) { S.warnNotes[step] = e.target.value; };
     conf.forEach(function (t, i) {
-      APP.$('confirm_' + id + '_' + (i + 1)).onchange = function (e) { S.confirm[step] = S.confirm[step] || []; S.confirm[step][i] = e.target.checked; APP.updateGate(); };
+      APP.$('confirm_' + id + '_' + (i + 1)).onchange = function (e) { S.confirm[step] = S.confirm[step] || []; S.confirm[step][i] = e.target.checked; if (e.target.checked) S.checked[step] = true; APP.refresh(); };
     });
-    if (warns) APP.$('confirm_' + id + '_warn').onchange = function (e) { S.ack[step] = e.target.checked; APP.updateGate(); };
+    if (showAck) APP.$('confirm_' + id + '_warn').onchange = function (e) { S.ack[step] = e.target.checked; APP.updateGate(); };
     // statements
     var say = [];
     if (!errs || m.sayAlways) { try { say = m.say ? (m.say() || []) : []; } catch (e) { say = ['(could not build the statements: ' + e.message + ')']; } }
@@ -293,7 +303,7 @@
     b.disabled = locked ? last : !ok;
     b.textContent = last ? 'Finish' : 'Next';
     APP.$('btn_back').disabled = APP.idx(step) === 0;
-    APP.$('gate_msg').textContent = locked ? 'Confirmed (read-only). Use Edit in the left column to change it.' : (ok ? 'Ready: press Next.' : (errs ? 'Blocked: fix the failed check(s) first.' : 'Tick the confirmation box(es) to continue.'));
+    APP.$('gate_msg').textContent = locked ? 'Confirmed (read-only). Use Edit in the left column to change it.' : (ok ? 'Ready: press Next.' : (S.checked[step] && errs ? 'Blocked: fix the failed check(s) first.' : (ticked && warns ? 'Tick the warning box to continue.' : 'Tick the confirmation box to continue.')));
   };
   APP.continueStep = function () {
     var step = APP.current, i = APP.idx(step);
