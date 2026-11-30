@@ -115,7 +115,7 @@ window.TEXTS = {
     '2.4d': 'Outputs of this step allow people to see which environmental attributes are relevant for evaluating decision alternatives, give a clear explanation of why they are relevant, and point to the biological and environmental features to focus on for model development. Although different beneficiary groups may value the same environmental attribute, they may disagree on specific manifestations of it.',
     '2.5a': '{a} is shared by {neff} effective groups (cooperation potential); {b} is concentrated in {g1} and {g2}.',
     '2.5a_none': '{a} is shared by {neff} effective groups (cooperation potential). No environmental attribute among the top results is concentrated in one or two groups.',
-    '2.5b': 'Prioritize the shared environmental attributes ({shared}) in the design of alternatives, because many groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the group or groups that hold them.',
+    '2.5b': 'Prioritize the shared environmental attributes ({shared}) in the design of alternatives, because many stakeholder groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the stakeholder group or groups that hold them.',
     '3a': 'The largest slices of the system are {x} ({px}%) on X, {y} ({py}%) on Y and {z} ({pz}%) on Z.',
     '3b': 'Number of slices: {nx} stakeholder groups, {ny} beneficiary items and {nz} environmental attribute items.'
   }

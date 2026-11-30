@@ -17,7 +17,7 @@
     if (cache.top && cache.topSrc === ax) return cache.top;
     var X = ax.X.slice(0, MAXG), rest = ax.X.slice(MAXG), sh = 0, val = 0;
     rest.forEach(function (i) { sh += i.share; val += i.value; });
-    var mn = X[X.length - 1].max, other = { name: 'Other ' + rest.length + ' groups', index: -1, indices: rest.map(function (i) { return i.index; }), level: 'group', value: val, share: sh, min: mn, max: Math.abs(mn + sh - 1) < 1e-9 ? 1 : mn + sh, rank: '', tier: '', members: rest.map(function (i) { return i.name; }), merged: true };
+    var mn = X[X.length - 1].max, other = { name: 'Other ' + rest.length + ' stakeholder groups', index: -1, indices: rest.map(function (i) { return i.index; }), level: 'group', value: val, share: sh, min: mn, max: Math.abs(mn + sh - 1) < 1e-9 ? 1 : mn + sh, rank: '', tier: '', members: rest.map(function (i) { return i.name; }), merged: true };
     var top = {}; Object.keys(ax).forEach(function (k) { top[k] = ax[k]; });
     top.X = X.concat([other]); top.checks = E.checkAxes(top);
     cache.top = top; cache.topSrc = ax;
@@ -97,7 +97,6 @@
       box(X.share, 1, 1, mx, 0.5, 0.5, 0.12, 0x006A8E); box(1, Y.share, 1, 0.5, my, 0.5, 0.12, 0x8E46A6); box(1, 1, Z.share, 0.5, 0.5, mz, 0.12, 0x4A773C);
       var cell = box(X.share, Y.share, Z.share, mx, my, mz, 0.9, 0xD73F09);
       cell.add(new THREE.LineSegments(new THREE.EdgesGeometry(cell.geometry), new THREE.LineBasicMaterial({ color: 0x212529 })));
-      dyn.add(label(X.name, mx, -0.12, -0.12)); dyn.add(label(Y.name, -0.12, my, -0.12)); dyn.add(label(Z.name, -0.12, -0.12, mz));
       render();
     }
     function render() { renderer.render(scene, camera); lab.render(scene, camera); }
@@ -134,41 +133,43 @@
     c.x = ix; c.y = iy; c.z = iz;
     $('sel_x').value = ix; $('sel_y').value = iy; $('sel_z').value = iz;
     var info = E.cellInfo(P, res, ax, ix, iy, iz);
-    var t3 = function (l) { return l.length ? l.map(function (x) { return x.name + ' (' + pct(x.shareInItem, 0) + '% of the item)'; }).join('; ') : '(none)'; };
+    var t3 = function (l) { return l.length ? l.map(function (x) { return x.name + ' (' + pct(x.shareInItem, 0) + '%)'; }).join('; ') : '(none)'; };
     var why = '';
     if (info.linked <= 0) {
       var gx = ax.X[ix], by = ax.Y[iy], az = ax.Z[iz], holds = by.members.some(function (b) { return ((res.t2.h[gx.index] || {})[b] || 0) > 0; });
-      why = holds ? 'The linked share is 0 because the beneficiaries of this group in this item do not value any environmental attribute of the chosen environmental attribute item.'
+      why = holds ? 'The linked share is 0 because the beneficiaries of this stakeholder group in this category do not value any environmental attribute of the chosen environmental attribute item.'
         : 'The linked share is 0 because ' + gx.name + ' has no share of the beneficiary item "' + by.name + '" (its beneficiary profile does not include it), so no priority flows through this combination even though the volume is not 0.';
     }
     $('inspector').innerHTML = '<table id="tbl_inspector"><tbody>' +
-      '<tr><th>Stakeholder group (X)</th><td id="insp_group">' + esc(info.group) + '</td></tr>' +
-      '<tr><th>Beneficiary item (Y)</th><td id="insp_ben">' + esc(info.benItem) + '</td></tr>' +
-      '<tr><th>Environmental attribute item (Z)</th><td id="insp_attr">' + esc(info.attrItem) + '</td></tr>' +
-      '<tr><th>Cell volume (x * y * z, independence)</th><td id="insp_volume">' + (info.volume * 100).toFixed(4) + '% of the system (' + info.volume.toExponential(3) + ')</td></tr>' +
-      '<tr><th>Linked share (Table C-3 logic)</th><td id="insp_linked">' + (info.linked * 100).toFixed(4) + '% of the system (' + info.linked.toExponential(3) + ')</td></tr>' +
+      '<tr><th>Stakeholder group</th><td id="insp_group">' + esc(info.group) + '</td></tr>' +
+      '<tr><th>Beneficiary category</th><td id="insp_ben">' + esc(info.benItem) + '</td></tr>' +
+      '<tr><th>Environmental attribute category</th><td id="insp_attr">' + esc(info.attrItem) + '</td></tr>' +
+      '<tr><th>Cell volume</th><td id="insp_volume">' + (info.volume * 100).toFixed(4) + '% of the system</td></tr>' +
+      '<tr><th>Linked share</th><td id="insp_linked">' + (info.linked * 100).toFixed(4) + '% of the system</td></tr>' +
       '<tr><th>Linked share / volume</th><td id="insp_ratio">' + (info.volume > 0 ? (info.linked / info.volume).toFixed(2) : 'n/a') + '</td></tr>' +
-      '<tr><th>Top 3 beneficiary subcategories of the item</th><td id="insp_topben">' + esc(t3(info.topBeneficiaries)) + '</td></tr>' +
-      '<tr><th>Top 3 environmental attribute subcategories of the item</th><td id="insp_topattr">' + esc(t3(info.topAttributes)) + '</td></tr></tbody></table>' +
-      '<p class="note" id="insp_note">Volume assumes that groups, beneficiaries and environmental attributes are independent. The linked share counts only what flows through this exact combination.' + (why ? ' ' + esc(why) : '') + '</p>';
+      '<tr><th>Top 3 beneficiary subcategories of the category</th><td id="insp_topben">' + esc(t3(info.topBeneficiaries)) + '</td></tr>' +
+      '<tr><th>Top 3 environmental attribute subcategories of the category</th><td id="insp_topattr">' + esc(t3(info.topAttributes)) + '</td></tr></tbody></table>' +
+      (why ? '<p class="note" id="insp_note">' + esc(why) + '</p>' : '');
+    if ($('say_body')) $('say_body').innerHTML = APP.steps['3'].say().map(function (t, i) { return '<p id="say_3_' + (i + 1) + '">' + esc(t) + '</p>'; }).join('');
     if (APP.cube) APP.cube.select(ix, iy, iz);
   }
 
   APP.steps['3'] = {
     show: function (el) {
       var ax = axes(), P = APP.project;
-      function sel(id, items, cur) { return '<select id="' + id + '"><option value=""' + (cur < 0 ? ' selected' : '') + '>(no cell selected)</option>' + items.map(function (it, k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + (k + 1) + '. ' + esc(id === 'sel_x' ? APP.gdisp(it.name) : it.name) + ' (' + pct(it.share) + '%)</option>'; }).join('') + '</select>'; }
+      function sel(id, items, cur) { return '<select id="' + id + '">' + items.map(function (it, k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + (k + 1) + '. ' + esc(id === 'sel_x' ? APP.gdisp(it.name) : it.name) + ' (' + pct(it.share) + '%)</option>'; }).join('') + '</select>'; }
       var c = S.ui.cell;
       if (c && (c.x >= ax.X.length || c.y >= ax.Y.length || c.z >= ax.Z.length)) c = S.ui.cell = null;
-      var cur = c || { x: -1, y: -1, z: -1 };
-      el.innerHTML = '<div class="to-left viewctl" id="cell_picker"><p class="note">Pick a cell of the cube. These menus only change what is shown.</p><label for="sel_x">X: stakeholder group (rank order)</label>' + sel('sel_x', ax.X, cur.x) + '<label for="sel_y">Y: beneficiary category (rank order)</label>' + sel('sel_y', ax.Y, cur.y) + '<label for="sel_z">Z: environmental attribute category (rank order)</label>' + sel('sel_z', ax.Z, cur.z) +
+      if (!c) c = S.ui.cell = { x: 0, y: 0, z: 0 };
+      var cur = c;
+      el.innerHTML = '<div class="to-left viewctl" id="cell_picker"><p class="note">Pick a cell of the cube. These menus only change what is shown.</p><label for="sel_x">Stakeholder group (rank order)</label>' + sel('sel_x', ax.X, cur.x) + '<label for="sel_y">Beneficiary category (rank order)</label>' + sel('sel_y', ax.Y, cur.y) + '<label for="sel_z">Environmental attribute category (rank order)</label>' + sel('sel_z', ax.Z, cur.z) +
         '</div>' +
         '<div id="cube3d"></div><p><button id="btn_reset_view" type="button" class="viewctl">Reset view</button></p>' +
         '<h4>Cell inspector</h4><div id="inspector"></div>' +
         '<h4>Axes: cut points (each axis runs from 0 to 1)</h4>' +
-        '<div class="scrollx"><b>X: stakeholder groups</b>' + APP.table('tbl_axis_x', ['Rank', 'Item', 'Share', 'Min', 'Max'], axisRows(ax.X, 'X'), [0, 2, 3, 4]) + '</div>' +
-        '<div class="scrollx"><b>Y: beneficiary categories</b>' + APP.table('tbl_axis_y', ['Rank', 'Item', 'Subcategories', 'Share', 'Min', 'Max'], axisRows(ax.Y, 'Y'), [0, 2, 3, 4, 5]) + '</div>' +
-        '<div class="scrollx"><b>Z: environmental attribute categories</b>' + APP.table('tbl_axis_z', ['Rank', 'Item', 'Subcategories', 'Share', 'Min', 'Max'], axisRows(ax.Z, 'Z'), [0, 2, 3, 4, 5]) + '</div>';
+        '<div class="scrollx"><b>X: stakeholder groups</b>' + APP.table('tbl_axis_x', ['Rank', 'Stakeholder group', 'Share', 'Min', 'Max'], axisRows(ax.X, 'X'), [0, 2, 3, 4]) + '</div>' +
+        '<div class="scrollx"><b>Y: beneficiary categories</b>' + APP.table('tbl_axis_y', ['Rank', 'Category', 'Subcategories', 'Share', 'Min', 'Max'], axisRows(ax.Y, 'Y'), [0, 2, 3, 4, 5]) + '</div>' +
+        '<div class="scrollx"><b>Z: environmental attribute categories</b>' + APP.table('tbl_axis_z', ['Rank', 'Category', 'Subcategories', 'Share', 'Min', 'Max'], axisRows(ax.Z, 'Z'), [0, 2, 3, 4, 5]) + '</div>';
       $('btn_reset_view').onclick = function () { if (APP.cube && APP.cube.resetView) APP.cube.resetView(); };
       var pick = function () { var v = ['sel_x', 'sel_y', 'sel_z'].map(function (id) { var q = parseInt($(id).value, 10); return isNaN(q) ? 0 : q; }); inspect(v[0], v[1], v[2]); };
       ['sel_x', 'sel_y', 'sel_z'].forEach(function (id) { $(id).onchange = pick; });
@@ -188,9 +189,9 @@
       return out;
     },
     say: function () {
-      var ax = APP.getAxes();
-      return [fill(T.say['3a'], { x: ax.X[0].name, px: pct(ax.X[0].share) + '%', y: ax.Y[0].name, py: pct(ax.Y[0].share) + '%', z: ax.Z[0].name, pz: pct(ax.Z[0].share) + '%' }),
-        fill(T.say['3b'], { nx: ax.X.length, ny: ax.Y.length, nz: ax.Z.length })];
+      var ax = axes(), c = S.ui.cell || { x: 0, y: 0, z: 0 }, X = ax.X[c.x], Y = ax.Y[c.y], Z = ax.Z[c.z];
+      if (!X || !Y || !Z) return [];
+      return ['Selected cell: stakeholder group ' + APP.gdisp(X.name) + ' (result ' + APP.num(X.value) + ', ' + pct(X.share) + '% of the axis), beneficiary category ' + Y.name + ' (result ' + APP.num(Y.value) + ', ' + pct(Y.share) + '%) and environmental attribute category ' + Z.name + ' (result ' + APP.num(Z.value) + ', ' + pct(Z.share) + '%).'];
     }
   };
 })();

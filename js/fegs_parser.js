@@ -37,7 +37,8 @@
     var v = m.aliases[kind][norm(name)];
     return v === undefined ? null : v;
   };
-  F.sameName = function (a, b) { return norm(String(a).trim()) === norm(String(b).trim()) && norm(a) !== ''; };
+  function noLabel(x) { return String(x).replace(/\s*\(BEE 420 example\)\s*$/i, ''); }   // the label of the practice file is not part of the project name
+  F.sameName = function (a, b) { return norm(noLabel(a).trim()) === norm(noLabel(b).trim()) && norm(a) !== ''; };
 
   // numeric reader: returns {v: number|null, bad: bool}
   var oddCount = 0;
@@ -277,20 +278,20 @@
       else ok('2.2', 'scores_complete', 'Every group has all ' + critKeys.length + ' scores.');
       if (scoreRange.length) add('2.2', 'scores_range', 'error', 'Scores must be between 0 and 100. Out of range: ' + list(scoreRange, 4) + '.', 'Correct the scores in Step 2: Stakeholders, save and upload again.', scoreRange);
       var allZero = groups.filter(function (g) { var t = 0; g.scores.forEach(function (v) { t += v || 0; }); return t === 0; }).map(function (g) { return g.name; });
-      if (allZero.length) add('2.2', 'scores_allzero', 'warn', 'These groups have a score of 0 on every criterion, so they get no priority: ' + list(allZero) + '.', 'If this is not intended, enter the scores in Step 2: Stakeholders, save and upload again.', allZero);
+      if (allZero.length) add('2.2', 'scores_allzero', 'warn', 'These stakeholder groups have a score of 0 on every criterion, so they get no priority: ' + list(allZero) + '.', 'If this is not intended, enter the scores in Step 2: Stakeholders, save and upload again.', allZero);
     }
 
     // ---- check 1.3: beneficiary profiles
     if (groups.length) {
       if (noProfile.length) add('2.3', 'profile_missing', 'error', noProfile.length + ' group(s) have no beneficiary profile: ' + list(noProfile) + '.',
-        'In FST step 3 (Beneficiaries) of the FEGS Scoping Tool select the group, choose its beneficiary types and enter percentages that sum to 100. If the group has no direct beneficiary role, tick the option for no beneficiaries. Save and upload again.', noProfile);
-      if (noBenefit.length) add('2.3', 'profile_none_declared', 'warn', 'These groups are declared as having no beneficiary role, so their priority is lost for the beneficiary and environmental attribute results: ' + list(noBenefit) + '.',
-        'Explain in your report why the group has no direct beneficiary role, or add a profile in FST step 3 (Beneficiaries).', noBenefit);
-      if (profSum.length) add('2.3', 'profile_sum', 'error', 'Beneficiary profiles must sum to 100. Found: ' + list(profSum) + '.', 'In FST step 3 (Beneficiaries) of the FEGS Scoping Tool change the percentages of each listed group so that they sum to 100, save and upload again.', profSum);
+        'In FST step 3 (Beneficiaries) of the FEGS Scoping Tool select the stakeholder group, choose its beneficiary subcategories and enter percentages that sum to 100. If the stakeholder group has no direct beneficiary role, tick the option for no beneficiaries. Save and upload again.', noProfile);
+      if (noBenefit.length) add('2.3', 'profile_none_declared', 'warn', 'These stakeholder groups are declared as having no beneficiary role, so their priority is lost for the beneficiary and environmental attribute results: ' + list(noBenefit) + '.',
+        'Explain in your report why the stakeholder group has no direct beneficiary role, or add a profile in FST step 3 (Beneficiaries).', noBenefit);
+      if (profSum.length) add('2.3', 'profile_sum', 'error', 'Beneficiary profiles must sum to 100. Found: ' + list(profSum) + '.', 'In FST step 3 (Beneficiaries) of the FEGS Scoping Tool change the percentages of each listed stakeholder group so that they sum to 100, save and upload again.', profSum);
       if (profBad.length || profNeg.length) add('2.3', 'profile_values', 'error', 'Some beneficiary percentages are negative or not numbers: ' + list(profBad.concat(profNeg), 4) + '.', 'Correct them in FST step 3 (Beneficiaries), save and upload again.', profBad.concat(profNeg));
-      if (!noProfile.length && !profSum.length && !profBad.length && !profNeg.length) ok('2.3', 'profile_ok', 'Every group with a beneficiary profile sums to 100.');
+      if (!noProfile.length && !profSum.length && !profBad.length && !profNeg.length) ok('2.3', 'profile_ok', 'Every stakeholder group with a beneficiary profile sums to 100.');
       var nb = benUnknown.slice();
-      if (nb.length) add('2.3', 'ben_names', 'error', 'Beneficiary names not in NESCS Plus / FST 1.8.0: ' + list(nb) + '.', 'Use only the beneficiary types offered in Step 3 of the FEGS Scoping Tool.', nb);
+      if (nb.length) add('2.3', 'ben_names', 'error', 'Beneficiary names not in NESCS Plus / FST 1.8.0: ' + list(nb) + '.', 'Use only the beneficiary subcategories offered in Step 3 of the FEGS Scoping Tool.', nb);
     }
 
     // ---- derived values for check 1.4 (lost priority)
@@ -336,7 +337,7 @@
     }
     if (oddCount) add('2.3', 'values_odd_format', 'warn', oddCount + ' value(s) in the file are stored as text like "@{...=20}" and were read as numbers.', 'Open the project in the FEGS Scoping Tool, check the percentages, save the file again and upload it.');
     groups.forEach(function (g) { g.display = g.name; });
-    if (fixed.length) add('1.1', 'display_names', 'info', 'Information: misspelled group names are corrected everywhere on this site (steps, drop-downs, CSV files, report notes): ' + list(fixed, 4) + '. Correct the spelling in the FEGS Scoping Tool too if you want the same name in your FST figures.', '');
+    if (fixed.length) add('1.1', 'display_names', 'info', 'Information: misspelled stakeholder group names are corrected everywhere on this site (steps, drop-downs, CSV files, report notes): ' + list(fixed, 4) + '. Correct the spelling in the FEGS Scoping Tool too if you want the same name in your FST figures.', '');
     project.stats = {
       nGroups: groups.length, nBenUsed: usedBen.length,
       benCategoriesUsed: (function () { var c = []; usedBen.forEach(function (b) { var k = project.benCat[b]; if (k && c.indexOf(k) < 0) c.push(k); }); return c; })(),

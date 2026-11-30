@@ -4,7 +4,8 @@
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, E = window.ENGINE, esc = APP.esc, $ = APP.$;
-  var CL = ['X', 'Y', 'Z', 'L'], AX = ['X', 'Y', 'Z'];
+  var CL = E.CRITERIA4.slice(), AX = ['X', 'Y', 'Z'];
+  var AXKEY = { X: 'stakeholder_groups', Y: 'beneficiaries', Z: 'environmental_attributes' };
 
   function csvCell(v) {
     if (typeof v === 'number') v = isFinite(v) ? Math.round(v * 1e6) / 1e6 : '';
@@ -74,24 +75,33 @@
     return rows;
   };
   B.alternatives = function () {
-    // both Task 9 tables in one file: rows table1 (strategy table + effects), table2 (indicators) and rating_used (rating of every target after the rating rule)
-    var r = APP.evalAlts(), ax = r.ax, H = ['table', 'alternative', 'code', 'description', 'stakeholder_groups', 'beneficiaries', 'environmental_attributes', 'target', 'indicator', 'open_data_source', 'effect_rating', 'evidence_grade', 'environmental_effects', 'economic_effects', 'societal_effects'], rows = [H];
-    S.alts.forEach(function (a) {
-      rows.push(['table1', a.name.trim(), a.code.trim(), a.description.trim()].concat(AX.map(function (A) { return a[A].map(function (t) { return t.target; }).join(' | '); }), ['', '', '', '', ''], [a.eff_env.trim(), a.eff_eco.trim(), a.eff_soc.trim()]));
-    });
-    S.alts.forEach(function (a) { a.inds.forEach(function (i) { rows.push(['table2', '', a.code.trim(), '', '', '', '', i.target, i.indicator.trim(), i.source.trim(), +i.rating, i.grade, '', '', '']); }); });
-    S.alts.forEach(function (a) { AX.forEach(function (A) { a[A].forEach(function (t) { rows.push(['rating_used', '', a.code.trim(), '', '', '', '', t.target, t.nInd ? t.indicator : '(no indicator: counts as 1)', t.nInd ? t.source : '', +t.rating, t.grade, '', '', '']); }); }); });
+    // Task 9 tables in long format (one row per target; one row per indicator-target pair): table1 = strategy table, table2 = indicators, rating_used = rating and grade of every target
+    var r = APP.evalAlts(), H = ['table', 'alternative', 'code', 'description', 'axis', 'target', 'indicator', 'open_data_source', 'effect_rating', 'evidence_grade'], rows = [H];
+    S.alts.forEach(function (a) { AX.forEach(function (A) { a[A].forEach(function (t) { rows.push(['table1', a.name.trim(), a.code.trim(), a.description.trim(), AXKEY[A], t.target, '', '', '', '']); }); }); });
+    S.alts.forEach(function (a) { a.inds.forEach(function (i) { (i.targets || []).forEach(function (tg) { rows.push(['table2', '', a.code.trim(), '', '', tg, i.indicator.trim(), i.source.trim(), +i.rating, i.grade]); }); }); });
+    S.alts.forEach(function (a) { AX.forEach(function (A) { a[A].forEach(function (t) { rows.push(['rating_used', '', a.code.trim(), '', AXKEY[A], t.target, t.nInd ? t.indicator : '(no indicator)', t.nInd ? t.source : '', +t.rating, t.grade]); }); }); });
+    return rows;
+  };
+  var EXAMPLE_NAMES = { X: 'stakeholder_groups', Y: 'beneficiaries', Z: 'environmental_attributes' };
+  B.example_table1 = function () {
+    var ex = window.TILLAMOOK_EXAMPLE, rows = [['alternative', 'code', 'description', 'axis', 'target']];
+    ex.alts.forEach(function (a) { AX.forEach(function (A) { a[A].forEach(function (t) { rows.push([a.name, a.code, a.description, EXAMPLE_NAMES[A], t.target]); }); }); });
+    return rows;
+  };
+  B.example_table2 = function () {
+    var ex = window.TILLAMOOK_EXAMPLE, rows = [['alternative_code', 'target', 'indicator', 'open_data_source', 'effect_rating', 'evidence_grade']];
+    ex.alts.forEach(function (a) { a.inds.forEach(function (i) { i.targets.forEach(function (tg) { rows.push([a.code, tg, i.indicator, i.source, i.rating, i.grade]); }); }); });
     return rows;
   };
   B.decision_matrix = function () {
-    var r = APP.evalAlts(), ev = r.evals, M = E.decisionMatrix(ev), rows = [['record', 'code', 'code_b', 'alternative', 'X', 'Y', 'Z', 'L', 'targets_X', 'targets_Y', 'targets_Z', 'box_volume', 'cell_volume', 'cells', 'shared_X', 'shared_Y', 'shared_Z', 'box_overlap', 'cell_overlap', 'shared_cells', 'beneficiary', 'h', 'C', 'h_x_C']];
+    var r = APP.evalAlts(), ev = r.evals, M = E.decisionMatrix(ev), rows = [['record', 'code', 'code_b', 'alternative', 'stakeholder_support', 'beneficiaries_participation', 'environmental_impact', 'feasibility', 'n_stakeholder_groups', 'n_beneficiaries', 'n_environmental_attributes', 'box_volume', 'target_combination_volume', 'target_combinations', 'shared_stakeholder_groups', 'shared_beneficiaries', 'shared_environmental_attributes', 'box_overlap', 'target_combination_overlap', 'shared_target_combinations', 'beneficiary', 'h', 'C', 'h_x_C']];
     var blank = function (n) { var a = []; for (var i = 0; i < n; i++) a.push(''); return a; };
     ev.forEach(function (e, k) { rows.push(['alternative', e.code, '', e.name, M[k][0], M[k][1], M[k][2], M[k][3], e.idx.X.length, e.idx.Y.length, e.idx.Z.length, e.boxVolume, e.volume, e.cells.length].concat(blank(10))); });
     E.allOverlaps(ev).forEach(function (o) { var p = o.code.split(' & '); rows.push(['overlap', p[0], p[1]].concat(blank(11), [o.shared.X, o.shared.Y, o.shared.Z, o.boxOverlapVolume, o.volume, o.cells], blank(4))); });
-    ev.forEach(function (e) { e.Lparts.forEach(function (p) { rows.push(['linkage', e.code].concat(blank(18), [p.beneficiary, p.h, p.C, p.hC])); }); });
+    ev.forEach(function (e) { e.Lparts.forEach(function (p) { rows.push(['feasibility_part', e.code].concat(blank(18), [p.beneficiary, p.h, p.C, p.hC])); }); });
     return rows;
   };
-  B.ahp = function () {
+  function ahpRows() {
     var A = APP.ahp, r = A.ctx(), sy = A.synthesis(r), c = sy.c, rows = [['record', 'member', 'item', 'value', 'note']], hum = A.humanJ().filter(function (h) { return h.j; });
     hum.forEach(function (h) {
       h.j.forEach(function (v, k) { rows.push(['member_judgment', h.name, E.PAIR_LABELS[k], v, 'human member']); });
@@ -109,8 +119,8 @@
     r.evals.forEach(function (e, i) { rows.push(['global_priority', e.name, e.code, sy.syn.global[i], 'rank ' + sy.syn.rank[i]]); });
     Object.keys(sy.ov.o || {}).forEach(function (c) { Object.keys(sy.ov.o[c]).forEach(function (ij) { var q = ij.split(','); rows.push(['override', CL[+c], r.evals[+q[0]].code + ' vs ' + r.evals[+q[1]].code, sy.ov.o[c][ij], (S.ahp.reasons || {})[c + '_' + q[0] + '_' + q[1]] || '']); }); });
     return rows;
-  };
-  B.topsis = function () {
+  }
+  function topsisRows() {
     var c = APP.topsisCtx(), t = E.topsis(c.r.matrix, c.w), codes = c.r.evals.map(function (e) { return e.code; }), rows = [['record', 'alternative', 'criterion', 'value', 'note']];
     CL.forEach(function (n, j) { rows.push(['weight', '', n, c.w[j], c.source]); });
     codes.forEach(function (cd, i) { CL.forEach(function (n, j) { rows.push(['decision_matrix', cd, n, c.r.matrix[i][j], '']); rows.push(['normalized', cd, n, t.R[i][j], '']); rows.push(['weighted', cd, n, t.V[i][j], '']); }); });
@@ -118,11 +128,17 @@
     codes.forEach(function (cd, i) { rows.push(['distance_ideal', cd, '', t.sp[i], 'S+'], ['distance_anti_ideal', cd, '', t.sm[i], 'S-'], ['closeness', cd, '', t.C[i], 'C = S- / (S+ + S-)'], ['rank', cd, '', t.rank[i], '']); });
     E.topsisStability(c.r.matrix, c.w).removal.forEach(function (x) { codes.forEach(function (cd, i) { rows.push(['stability_rank', cd, CL[x.removed], x.rank[i], 'rank when this criterion is removed']); }); });
     return rows;
-  };
+  }
   B.mcda_comparison = function () {
-    var k = APP.comparison(), ev = k.ev, M = k.c.r.matrix, rows = [['method', 'weight_X', 'weight_Y', 'weight_Z', 'weight_L', 'code', 'alternative', 'X', 'Y', 'Z', 'L', 'score', 'rank']];
-    ev.forEach(function (e, i) { rows.push(['AHP (' + (S.ahp.carry === 'humans' ? 'humans only' : 'humans + synthetic') + ')'].concat(k.wAhp, [e.code, e.name], M[i], [k.ahp.global[i], k.ahp.rank[i]])); });
-    ev.forEach(function (e, i) { rows.push(['TOPSIS (' + (S.top.weights === 'new' ? 'new synthetic set' : 'AHP weights') + ')'].concat(k.c.w, [e.code, e.name], M[i], [k.top.C[i], k.top.rank[i]])); });
+    // one file with clear sections: comparison (scores and ranks of AHP and TOPSIS), then the AHP details (judgments, weights, CR, priorities) and the TOPSIS details (normalized and weighted matrix, distances, closeness)
+    var k = APP.comparison(), ev = k.ev, M = k.c.r.matrix, rows = [['section', 'method', 'name', 'item', 'value', 'rank', 'note']];
+    var ahpLab = 'AHP (' + (S.ahp.carry === 'humans' ? 'members only' : 'members + synthetic members') + ')', topLab = 'TOPSIS (' + (S.top.weights === 'new' ? 'new synthetic set' : 'AHP weights') + ')';
+    ev.forEach(function (e, i) { rows.push(['comparison', ahpLab, e.code, e.name, k.ahp.global[i], k.ahp.rank[i], 'AHP global priority']); });
+    ev.forEach(function (e, i) { rows.push(['comparison', topLab, e.code, e.name, k.top.C[i], k.top.rank[i], 'TOPSIS closeness']); });
+    ev.forEach(function (e, i) { CL.forEach(function (c, j) { rows.push(['decision_matrix', '', e.code, c, M[i][j], '', '']); }); });
+    CL.forEach(function (c, j) { rows.push(['criterion_weight', ahpLab, '', c, k.wAhp[j], '', '']); rows.push(['criterion_weight', topLab, '', c, k.c.w[j], '', '']); });
+    ahpRows().slice(1).forEach(function (r) { rows.push(['ahp_' + r[0], 'AHP', r[1], r[2], r[3], '', r[4]]); });
+    topsisRows().slice(1).forEach(function (r) { if (r[0] === 'weight' || r[0] === 'decision_matrix') return; rows.push(['topsis_' + r[0], 'TOPSIS', r[1], r[2], r[3], '', r[4]]); });
     return rows;
   };
   B.robustness = function () {
@@ -133,7 +149,7 @@
     [['break_even_ahp', o.beAhp, k0.wAhp, o.codeW, 'AHP'], ['break_even_topsis', o.beTop, k0.c.w, o.codeTW, 'TOPSIS']].forEach(function (m) {
       m[1].forEach(function (r) {
         r.vals.forEach(function (v, c) {
-          rows.push([m[0], CL[c], r.code, ok(v) ? v.star : 'none in 0..1', ok(v) ? m[3] + ' stays ahead of ' + r.code + ' while the ' + CL[c] + ' weight is ' + v.dir + ' ' + f4(v.star) + ' (now ' + f4(m[2][c]) + ')' : r.code + ' never overtakes ' + m[3] + ' for any ' + CL[c] + ' weight in 0..1 (' + m[4] + ')']);
+          rows.push([m[0], CL[c], r.code, ok(v) ? v.star : 'never', ok(v) ? m[3] + ' stays ahead of ' + r.code + ' while the ' + CL[c] + ' weight is ' + v.dir + ' ' + f4(v.star) + ' (now ' + f4(m[2][c]) + ')' : r.code + ' never overtakes ' + m[3] + ' for any ' + CL[c] + ' weight (' + m[4] + ')']);
         });
       });
     });
@@ -144,26 +160,27 @@
 
   // ------------------------------------------------------------- PNG (functions are provided by ui_stage7.js)
   var FILES = {
-    full_fegs_inputs: { label: 'Tasks 2 to 7 inputs (full_fegs_inputs.csv)', ext: 'csv', step: '2.4' },
-    task8_shared_interest_matrix: { label: 'Shared-interest matrix (Table 6) (task8_shared_interest_matrix.csv)', ext: 'csv', step: '2.5', t10: true },
-    '3d_ses': { label: '3D SES axes (3d_ses.csv)', ext: 'csv', step: '3' },
-    png_3d_ses: { label: 'Screenshot of the 3D SES (3d_ses.png)', ext: 'png', step: '3', t10: true },
-    alternatives: { label: 'Table 1, Table 2 and effects (alternatives.csv)', ext: 'csv', step: '4.2' },
+    full_fegs_inputs: { label: 'Inputs of tasks 2 to 7 (full_fegs_inputs.csv)', ext: 'csv', step: '2.4' },
+    task8_shared_interest_matrix: { label: 'Shared-interest matrix (task8_shared_interest_matrix.csv)', ext: 'csv', step: '2.5', t10: true },
+    '3d_ses': { label: '3D system, axes (3d_ses.csv)', ext: 'csv', step: '3' },
+    png_3d_ses: { label: 'Screenshot of the 3D system (3d_ses.png)', ext: 'png', step: '3', t10: true },
+    example_table1: { label: 'Example of Table 1: Tillamook alternatives (example_table1.csv)', ext: 'csv', step: '4.1', till: true },
+    example_table2: { label: 'Example of Table 2: Tillamook indicators (example_table2.csv)', ext: 'csv', step: '4.2', till: true },
+    alternatives: { label: 'Table 1, Table 2 and the rating of every target (alternatives.csv)', ext: 'csv', step: '4.2' },
     decision_matrix: { label: 'Decision matrix, volumes and overlaps (decision_matrix.csv)', ext: 'csv', step: '4.2', t10: true },
-    '3d_ses_alternatives': { label: '3D SES with alternatives (3d_ses_alternatives.csv)', ext: 'csv', step: '4.3' },
-    png_3d_ses_alternatives: { label: 'Screenshot of the 3D SES with the alternatives (3d_ses_alternatives.png)', ext: 'png', step: '4.3', t10: true },
-    ahp: { label: 'AHP judgments, weights, CR and priorities (ahp.csv)', ext: 'csv', step: '5.4' },
-    topsis: { label: 'TOPSIS calculation (topsis.csv)', ext: 'csv', step: '6.2' },
-    mcda_comparison: { label: 'AHP and TOPSIS comparison (mcda_comparison.csv)', ext: 'csv', step: '7', t10: true },
+    '3d_ses_alternatives': { label: '3D system with alternatives (3d_ses_alternatives.csv)', ext: 'csv', step: '4.3' },
+    png_3d_ses_alternatives: { label: 'Screenshot of the 3D system with the alternatives (3d_ses_alternatives.png)', ext: 'png', step: '4.3', t10: true },
+    mcda_comparison: { label: 'Comparison of AHP and TOPSIS with their details (mcda_comparison.csv)', ext: 'csv', step: '7', t10: true },
     robustness: { label: 'Robustness: break-even weights and rating test (robustness.csv)', ext: 'csv', step: '7' },
-    report_notes: { label: 'Report notes (report_notes.txt)', ext: 'txt', step: '8', t10: true }
+    report_notes: { label: 'Report notes (report_notes.txt)', ext: 'txt', step: '8', t10: true },
+    readme_csv: { label: 'Description of every CSV file (README_CSV.txt)', ext: 'txt', step: '8', t10: true }
   };
   APP.DL_FILES = FILES;
   APP.dlRun = function (name, say) {
-    var f = FILES[name], file = slug() + '_' + name.replace(/^png_/, '') + '.' + f.ext;
+    var f = FILES[name], file = (name === 'readme_csv' ? 'README_CSV' : slug() + '_' + name.replace(/^png_/, '')) + '.' + f.ext;
     try {
       if (f.ext === 'csv') APP.download(file, new Blob([csv(B[name]())], { type: 'text/csv;charset=utf-8' }));
-      else if (f.ext === 'txt') APP.download(file, new Blob([APP.notesText()], { type: 'text/plain;charset=utf-8' }));
+      else if (f.ext === 'txt') APP.download(file, new Blob([name === 'readme_csv' ? (window.README_CSV_TEXT || '') : APP.notesText()], { type: 'text/plain;charset=utf-8' }));
       else APP[name === 'png_3d_ses' ? 'pngSes' : 'pngAlts'](function (b) { APP.download(file, b); say('Downloaded ' + file); });
       if (f.ext !== 'png') say('Downloaded ' + file);
     } catch (e) { say('Could not create ' + file + ': ' + e.message + ' (complete this step first).'); }
@@ -174,11 +191,10 @@
   }
   // optional download buttons in the left column of the producing step (display controls: usable when the step is locked)
   APP.addDownloads = function (step) {
-    var names = Object.keys(FILES).filter(function (n) { return FILES[n].step === step && step !== '8'; }), L = $('inputs_body');
+    var names = Object.keys(FILES).filter(function (n) { return FILES[n].step === step && step !== '8' && (!FILES[n].till || (APP.isTillamook && APP.isTillamook())); }), L = $('dl_body');
     if (!names.length || !L) return;
-    var d = document.createElement('div'); d.className = 'viewctl dlbox'; d.id = 'dl_box';
-    var t10 = names.filter(function (n) { return FILES[n].t10; }), opt = names.filter(function (n) { return !FILES[n].t10; });
-    d.innerHTML = (t10.length ? '<h4>Download for Task 10</h4>' + block(t10) : '') + (opt.length ? '<h4>Optional (not needed for Task 10)</h4>' + block(opt) : '') + '<p class="note" id="dl_status"></p><p class="note">Files are saved by your browser and are not stored anywhere else. CSV files open in Excel with accents intact.</p>';
+    var d = document.createElement('div'); d.className = 'viewctl'; d.id = 'dl_box';
+    d.innerHTML = block(names) + '<p class="note" id="dl_status"></p>';
     L.appendChild(d);
     names.forEach(function (n) { $('dl_' + n).onclick = function () { APP.dlRun(n, function (t) { $('dl_status').textContent = t; }); }; });
     APP.updateDownloads();

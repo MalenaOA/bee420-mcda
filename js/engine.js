@@ -207,7 +207,7 @@
     var neff = 1 / sum(shares.map(function (s) { return s * s; }));
     var top1 = shares[idx[0]], top2 = idx.length > 1 ? shares[idx[1]] : 0;
     var cls = top1 >= thr.specific ? 'Stakeholder-specific'
-      : (top1 + top2 >= thr.concentrated ? 'Concentrated (2 groups)' : (neff >= thr.shared ? 'Shared' : 'Partly shared'));
+      : (top1 + top2 >= thr.concentrated ? 'Concentrated (2 stakeholder groups)' : (neff >= thr.shared ? 'Shared' : 'Partly shared'));
     return { total: tot, shares: shares, neff: neff, cls: cls, topShare: top1, top2Share: top1 + top2,
              top: idx.slice(0, 3).map(function (i) { return { name: names[i], share: shares[i], value: values[i] }; }) };
   };
@@ -429,7 +429,7 @@
   E.decisionMatrix = function (evals) {
     return evals.map(function (e) { return [e.criteria.X, e.criteria.Y, e.criteria.Z, e.criteria.L]; });
   };
-  E.CRITERIA4 = ['X', 'Y', 'Z', 'L'];
+  E.CRITERIA4 = ['Stakeholder support', 'Beneficiaries participation', 'Environmental impact', 'Feasibility'];   // criteria of the decision matrix (axes X, Y, Z and the linkage L are internal names)
   // overlap of two cell collections and shared targets
   E.overlap = function (ea, eb, alta, altb) {
     var set = {}, vol = 0, n = 0, i;
@@ -502,12 +502,12 @@
       var M = E.decisionMatrix(evals);
       for (var c = 0; c < 4; c++) {
         var col = M.map(function (r) { return r[c]; }), mx = Math.max.apply(null, col), mn = Math.min.apply(null, col);
-        if (!(mx > 0) || (mx - mn) < 0.05 * mx) add('warn', 'criterion_no_separation', 'Criterion ' + E.CRITERIA4[c] + ' does not separate the alternatives (max - min = ' + (mx - mn).toFixed(4) + ' is below 5% of the maximum ' + mx.toFixed(4) + ').', 'Review the effect ratings or choose targets that make the alternatives differ on this criterion.');
+        if (!(mx > 0) || (mx - mn) < 0.05 * mx) add('warn', 'criterion_no_separation', 'The criterion ' + E.CRITERIA4[c] + ' does not separate the alternatives (max - min = ' + (mx - mn).toFixed(4) + ' is below 5% of the maximum ' + mx.toFixed(4) + ').', 'Review the effect ratings or choose targets that make the alternatives differ on this criterion.');
       }
       evals.forEach(function (e, i) {
         var dom = true;
         evals.forEach(function (o, j) { if (i === j) return; var ge = true, gt = false; for (var c2 = 0; c2 < 4; c2++) { if (M[i][c2] < M[j][c2] - EPS) ge = false; if (M[i][c2] > M[j][c2] + EPS) gt = true; } if (!(ge && gt)) dom = false; });
-        if (dom) add('warn', 'dominates', lab(i) + ' is at least as good as every other alternative on X, Y, Z and L and better on at least one. It dominates, so the decision is obvious and the MCDA adds little.', 'Change targets or ratings so that each alternative is best on at least one criterion, or explain in your report why one alternative dominates. Check whether the ratings of ' + e.code + ' are too generous.');
+        if (dom) add('warn', 'dominates', lab(i) + ' is at least as good as every other alternative on all four criteria and better on at least one. It dominates, so the decision is obvious and the MCDA adds little.', 'Change targets or ratings so that each alternative is best on at least one criterion, or explain in your report why one alternative dominates. Check whether the ratings of ' + e.code + ' are too generous.');
       });
     }
     return msgs;
@@ -531,7 +531,7 @@
   E.SAATY = [1 / 9, 1 / 8, 1 / 7, 1 / 6, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   E.RI = { 1: 0, 2: 0, 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.46, 10: 1.49 };
   E.PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]; // XY XZ XL YZ YL ZL
-  E.PAIR_LABELS = ['X vs Y', 'X vs Z', 'X vs L', 'Y vs Z', 'Y vs L', 'Z vs L'];
+  E.PAIR_LABELS = ['Stakeholder support vs Beneficiaries participation', 'Stakeholder support vs Environmental impact', 'Stakeholder support vs Feasibility', 'Beneficiaries participation vs Environmental impact', 'Beneficiaries participation vs Feasibility', 'Environmental impact vs Feasibility'];
   E.clip19 = function (x) { return Math.min(9, Math.max(1 / 9, x)); };
   E.nearestSaaty = function (r) {
     if (!(r > 0)) return 1 / 9;

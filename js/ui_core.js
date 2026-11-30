@@ -48,7 +48,10 @@
   // with tick labels; the label column is sized to the longest label so that no label is clipped.
   var PAL = ['#006A8E', '#8E46A6', '#4A773C', '#FFB500', '#D73F09', '#9F1414', '#3FA7A3', '#8C6D46', '#6C757D', '#E377C2', '#BCBD22', '#17BECF', '#7B4173', '#AEC7E8', '#FF9896', '#98DF8A', '#C49C94', '#C7C7C7'];
   APP.greys = PAL;
+  var PW = 720, PH = 940;   // all plots have the same size (the size of the largest one); text is at least 14 px (10 pt)
+  APP.PLOT = { w: PW, h: PH };
   function tw(text, fs) { return String(text).length * fs * 0.6 + 4; }
+  function lab(t) { return APP.trunc(t, 36); }
   function niceStep(max, n) {
     if (!(max > 0)) return 1;
     var raw = max / n, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
@@ -69,14 +72,14 @@
   // simple horizontal bars: items [{label, value, text, fill}]
   APP.barChart = function (id, title, items, opt) {
     opt = opt || {};
-    var fs = opt.font || 16, bh = 20, gap = 5, max = 0, lw = 0, textW = 0;
-    items.forEach(function (i) { if (i.value > max) max = i.value; lw = Math.max(lw, tw(i.label, fs)); textW = Math.max(textW, tw(i.text || '', fs + 1)); });
-    lw = Math.min(700, lw + 10);
-    var bw = opt.barW || 460, W = lw + bw + textW + 20, ax = axis(lw, 8 + items.length * (bh + gap), bw, max, opt.xLabel || 'Measure of relative priority', fs), H = 8 + items.length * (bh + gap) + 48;
+    var fs = 14, bh = 20, gap = 5, max = 0, lw = 0, textW = 0;
+    items.forEach(function (i) { if (i.value > max) max = i.value; lw = Math.max(lw, tw(lab(i.label), fs)); textW = Math.max(textW, tw(i.text || '', fs + 1)); });
+    lw = Math.min(330, lw + 10);
+    var bw = Math.max(150, PW - lw - textW - 20), W = Math.max(PW, lw + bw + textW + 20), ax = axis(lw, 8 + items.length * (bh + gap), bw, max, opt.xLabel || 'Measure of relative priority', fs), H = Math.max(PH, 8 + items.length * (bh + gap) + 48);
     var s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     items.forEach(function (it, k) {
       var y = 8 + k * (bh + gap), L = it.value / ax.top * bw;
-      s += '<text x="' + (lw - 6) + '" y="' + (y + bh / 2 + 4) + '" text-anchor="end" font-size="' + fs + '">' + esc(it.label) + '</text>';
+      s += '<text x="' + (lw - 6) + '" y="' + (y + bh / 2 + 4) + '" text-anchor="end" font-size="' + fs + '">' + esc(lab(it.label)) + '</text>';
       s += '<rect x="' + lw + '" y="' + y + '" width="' + Math.max(0, L) + '" height="' + bh + '" fill="' + (it.fill || PAL[0]) + '"><title>' + esc(it.label + ': ' + (it.text || '')) + '</title></rect>';
       s += '<text x="' + (lw + L + 5) + '" y="' + (y + bh / 2 + 4) + '" font-size="' + (fs + 1) + '">' + esc(it.text || '') + '</text>';
     });
@@ -85,17 +88,17 @@
   // horizontal stacked bars: rows [{label, segs:[number...]}], keys = segment names (legend below the axis)
   APP.stackedChart = function (id, title, rows, keys, opt) {
     opt = opt || {};
-    var fs = opt.font || 16, bh = 18, gap = 5, max = 0, lw = 0;
-    rows.forEach(function (r) { var t = 0; r.segs.forEach(function (v) { t += v; }); r.total = t; if (t > max) max = t; lw = Math.max(lw, tw(r.label, fs)); });
-    lw = Math.min(700, lw + 10);
-    var bw = opt.barW || 520, W = lw + bw + 70, colW = 0;
-    keys.forEach(function (k) { colW = Math.max(colW, tw(k, fs) + 24); });
+    var fs = 14, bh = 18, gap = 5, max = 0, lw = 0;
+    rows.forEach(function (r) { var t = 0; r.segs.forEach(function (v) { t += v; }); r.total = t; if (t > max) max = t; lw = Math.max(lw, tw(lab(r.label), fs)); });
+    lw = Math.min(330, lw + 10);
+    var bw = Math.max(150, PW - lw - 70), W = Math.max(PW, lw + bw + 70), colW = 0;
+    keys.forEach(function (k) { colW = Math.max(colW, tw(lab(k), fs) + 24); });
     var cols = Math.max(1, Math.min(keys.length, Math.floor((W - 20) / colW))), legendRows = Math.ceil(keys.length / cols), ay = 8 + rows.length * (bh + gap);
-    var ax = axis(lw, ay, bw, max, opt.xLabel || 'Measure of relative priority', fs), H = ay + 50 + legendRows * 20 + 8;
+    var ax = axis(lw, ay, bw, max, opt.xLabel || 'Measure of relative priority', fs), H = Math.max(PH, ay + 50 + legendRows * 20 + 8);
     var s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     rows.forEach(function (r, k) {
       var y = 8 + k * (bh + gap), x = lw;
-      s += '<text x="' + (lw - 6) + '" y="' + (y + 13) + '" text-anchor="end" font-size="' + fs + '">' + esc(r.label) + '</text>';
+      s += '<text x="' + (lw - 6) + '" y="' + (y + 13) + '" text-anchor="end" font-size="' + fs + '">' + esc(lab(r.label)) + '</text>';
       r.segs.forEach(function (v, j) {
         var L = v / ax.top * bw;
         if (L > 0) s += '<rect x="' + x + '" y="' + y + '" width="' + L + '" height="' + bh + '" fill="' + PAL[j % PAL.length] + '" stroke="#fff" stroke-width="0.5"><title>' + esc(r.label + ' / ' + keys[j] + ': ' + v.toFixed(2)) + '</title></rect>';
@@ -106,38 +109,29 @@
     var ly = ay + 50;
     keys.forEach(function (k, j) {
       var lx = 10 + (j % cols) * colW, yy = ly + Math.floor(j / cols) * 20;
-      s += '<rect x="' + lx + '" y="' + yy + '" width="12" height="12" fill="' + PAL[j % PAL.length] + '" stroke="#000" stroke-width="0.5"/><text x="' + (lx + 17) + '" y="' + (yy + 11) + '" font-size="' + fs + '">' + esc(k) + '</text>';
+      s += '<rect x="' + lx + '" y="' + yy + '" width="12" height="12" fill="' + PAL[j % PAL.length] + '" stroke="#000" stroke-width="0.5"/><text x="' + (lx + 17) + '" y="' + (yy + 11) + '" font-size="' + fs + '">' + esc(lab(k)) + '</text>';
     });
     return '<div class="chart"><h4>' + esc(title) + '</h4>' + s + ax.svg + '</g></svg></div>';
   };
-  // pie chart: items [{label, value}] (largest first); labels outside with leader lines: "Label (12.3%)"
+  // pie chart: items [{label, value}] (largest first); the legend below the pie lists every slice as "Label (12.3%)"
   APP.pieChart = function (id, title, items, opt) {
-    opt = opt || {};
-    var fs = opt.font || 16, r = opt.radius || 120, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
+    var fs = 14, r = 170, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
     its.forEach(function (i) { tot += i.value; });
-    its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(i.txt, fs)); });
-    var cx = lw + r + 40, cy = r + 30, W = 2 * cx, H = 2 * r + 60, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
-    var left = [], right = [];
+    its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(lab(i.txt), fs)); });
+    var W = PW, H = PH, cx = W / 2, cy = r + 20, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     its.forEach(function (it, j) {
-      var a1 = ang, a2 = ang + (tot > 0 ? it.value / tot : 0) * 2 * Math.PI, am = (a1 + a2) / 2, col = PAL[j % PAL.length];
+      var a1 = ang, a2 = ang + (tot > 0 ? it.value / tot : 0) * 2 * Math.PI, col = PAL[j % PAL.length];
       ang = a2;
       if (its.length === 1) s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + col + '"><title>' + esc(it.txt) + '</title></circle>';
       else {
         var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1), x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
         s += '<path d="M' + cx + ' ' + cy + ' L' + x1 + ' ' + y1 + ' A' + r + ' ' + r + ' 0 ' + (a2 - a1 > Math.PI ? 1 : 0) + ' 1 ' + x2 + ' ' + y2 + ' Z" fill="' + col + '" stroke="#fff" stroke-width="1"><title>' + esc(it.txt) + '</title></path>';
       }
-      var o = { it: it, am: am, x: cx + (r + 8) * Math.cos(am), y: cy + (r + 8) * Math.sin(am), px: cx + r * Math.cos(am), py: cy + r * Math.sin(am) };
-      (Math.cos(am) >= 0 ? right : left).push(o);
     });
-    [left, right].forEach(function (side, si) {
-      side.sort(function (a, b) { return a.y - b.y; });
-      for (var k = 1; k < side.length; k++) if (side[k].y < side[k - 1].y + 15) side[k].y = side[k - 1].y + 15;
-      for (k = side.length - 2; k >= 0; k--) if (side[k].y > H - 12 - (side.length - 1 - k) * 15 + 0) side[k].y = Math.min(side[k].y, side[k + 1].y - 15);
-      side.forEach(function (o) {
-        var ex = cx + (si ? 1 : -1) * (r + 22);
-        s += '<polyline points="' + o.px + ',' + o.py + ' ' + o.x + ',' + o.y + ' ' + ex + ',' + o.y + '" fill="none" stroke="#666" stroke-width="0.8"/>' +
-          '<text x="' + (ex + (si ? 4 : -4)) + '" y="' + (o.y + 4) + '" text-anchor="' + (si ? 'start' : 'end') + '" font-size="' + fs + '">' + esc(o.it.txt) + '</text>';
-      });
+    var colW = lw + 26, cols = Math.max(1, Math.min(its.length, Math.floor((W - 20) / colW))), ly = cy + r + 30;
+    its.forEach(function (it, j) {
+      var lx = 10 + (j % cols) * colW, yy = ly + Math.floor(j / cols) * 22;
+      s += '<rect x="' + lx + '" y="' + yy + '" width="14" height="14" fill="' + PAL[j % PAL.length] + '" stroke="#000" stroke-width="0.5"/><text x="' + (lx + 20) + '" y="' + (yy + 12) + '" font-size="' + fs + '">' + esc(lab(it.txt)) + '</text>';
     });
     return '<div class="chart"><h4>' + esc(title) + '</h4>' + s + '</g></svg></div>';
   };
@@ -170,15 +164,16 @@
     if (APP.cube && APP.cube.dispose) { APP.cube.dispose(); APP.cube = null; }
     APP.current = step;
     var m = APP.steps[step], el = APP.$('screen');
-    var how = APP.howtoFor(step);
+    var how = APP.howtoFor(step) || { text: [] };
     var tips = (APP.coopHtml ? APP.coopHtml(step) : '') + (APP.feedbackHtml ? APP.feedbackHtml(step) : '');
     var task = step === '1.1' ? '' : ' <span class="note">(' + esc(String(T.stepTasks[step]).replace(/\s*\(([^()]*)\)/g, ', $1')) + ')</span>';
     el.innerHTML = '<h2 id="step_title">' + (step.indexOf('.') < 0 ? 'Stage ' + step : 'Step ' + step) + ': ' + esc(T.stepNames[step]) + task + '</h2>' +
       '<div class="cols">' +
-      '<aside class="col" id="col_left">' + part('sec_inputs', 'Inputs', '<div id="lock_note"></div><div id="inputs_body"></div>') + part('sec_confirm', 'Confirm', '<div id="confirm_body"></div>') + '</aside>' +
-      '<div class="col" id="col_centre">' + part('sec_show', 'Results', '<div id="show_body"></div>') + part('sec_check', 'Check', '<div id="check_body"></div>') + '</div>' +
-      '<aside class="col" id="col_right">' + part('sec_how', 'How to read your results', how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '') + '<div id="say_body" class="say"></div>') + tips + '</aside></div>';
+      '<aside class="col" id="col_left">' + part('sec_inputs', 'Inputs', '<p class="note" id="lock_line">' + esc(T.lockLine) + '</p><div id="inputs_body"></div>') + '</aside>' +
+      '<div class="col" id="col_centre">' + part('sec_show', 'Results', '<div id="show_body"></div>') + part('sec_dl', 'Downloads', '<div id="dl_body"></div>') + part('sec_confirm', 'Confirm', '<div id="lock_note"></div><div id="confirm_body"></div>') + part('sec_check', 'Check', '<div id="check_body"></div>') + '</div>' +
+      '<aside class="col" id="col_right">' + part('sec_how', 'How to read your results', how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '') + (how.html || '') + '<div id="say_body" class="say"></div>') + tips + '</aside></div>';
     m.show(APP.$('show_body'));
+    if (step === '8') { APP.$('sec_confirm').hidden = true; APP.$('sec_how').hidden = true; }
     APP.place();
     APP.refresh();
     APP.renderNav();
@@ -190,8 +185,11 @@
     if (!L) return;
     var blocks = Array.prototype.slice.call(root.querySelectorAll('#show_body .to-left'));
     blocks.forEach(function (b) { L.appendChild(b); });
-    if (!blocks.length && !L.children.length) L.innerHTML = '<p class="note" id="no_inputs">This step has no inputs. Read the results in the centre and tick the confirmation below.</p>';
+    var secIn = APP.$('sec_inputs'); if (secIn) secIn.hidden = !blocks.length && !L.children.length;
+    var colsEl = root.querySelector('.cols'); if (colsEl) colsEl.className = 'cols' + (secIn && secIn.hidden ? ' noleft' : '');
+    if (APP.$('dl_body')) APP.$('dl_body').innerHTML = '';
     if (APP.addDownloads) APP.addDownloads(APP.current);
+    var secDl = APP.$('sec_dl'); if (secDl) secDl.hidden = !APP.$('dl_body').children.length;
   };
   APP.rerenderShow = function () {
     var m = APP.steps[APP.current];
@@ -204,7 +202,7 @@
   APP.applyLock = function () {
     var step = APP.current, locked = APP.isLocked(step), box = APP.$('lock_note');
     if (box) {
-      box.innerHTML = locked ? '<div class="lockbox" id="lockbox"><b>Confirmed: this step is read-only.</b><br><button id="btn_edit" class="viewctl" type="button">Edit this step</button></div>' : (step === '8' ? '' : '<p class="note" id="lock_line">' + esc(T.lockLine) + '</p>');
+      box.innerHTML = locked ? '<div class="lockbox" id="lockbox"><b>Confirmed: this step is read-only.</b><br><button id="btn_edit" class="viewctl" type="button">Edit this step</button></div>' : '';
       if (locked) APP.$('btn_edit').onclick = function () { APP.askEdit(step); };
     }
     var root = APP.$('screen');
@@ -248,8 +246,9 @@
     var warns = checks.filter(function (c) { return c.severity === 'warn'; }).length;
     S.checked = S.checked || {};
     var ticked = !!(S.confirm[step] && S.confirm[step][0]);
-    if (ticked && errs && !S.done[step]) { S.confirm[step][0] = false; ticked = false; S.checked[step] = true; }
-    var shown = !!(S.checked[step] || S.done[step]);
+    if (ticked && errs && !S.done[step]) { S.confirm[step][0] = false; ticked = false; S.checked[step] = true; }   // S.checked = a tick failed: the problems stay visible until the inputs change
+    if (ticked && !errs) S.checked[step] = false;
+    var shown = !!(ticked || S.checked[step] || S.done[step] || step === '8');
     var tags = { ok: 'OK', warn: 'WARNING', error: 'FAILED', info: 'INFO' };
     function li(c, i) { return '<li class="' + c.severity + '" id="check_' + id + '_' + i + '"><span class="tag">' + tags[c.severity] + '</span>' + esc(c.msg) + (c.fix && c.severity !== 'ok' ? '<span class="fix">How to fix: ' + esc(c.fix) + '</span>' : '') + '</li>'; }
     function group(sev, head) {
@@ -264,10 +263,11 @@
     if (shown) {
       var skipForm = /^(Choose the course|Project name:|Decision question:|Spatial boundary|Temporal boundary|Functional boundary|Every team member|Two members|No FST project file|Member \d+ name)/;
       checks.forEach(function (c) { var keep = c.severity === 'warn' || step.indexOf('2.') === 0 || (step === '1.1' && !skipForm.test(c.msg)) || /inconsistent|not below 0\.10|Neither/.test(c.msg); if (keep && (c.severity === 'error' || c.severity === 'warn') && !S.seen.some(function (x) { return x.step === step && x.msg === c.msg; })) S.seen.push({ step: step, sev: c.severity, msg: c.msg, fix: c.fix || '', status: 'open' }); });
-      APP.$('check_body').innerHTML = '<div id="check_list">' + group('error', 'Problems to fix (' + (nsub ? (errs - nsub > 0 ? (errs - nsub) + ' summary + ' : '') + nsub + ' beneficiar' + (nsub === 1 ? 'y' : 'ies') : errs) + '): the step is blocked until they are fixed.') + group('warn', 'Warnings') + group('info', '') + okLine + '</div><p class="note" id="check_summary">' + errs + ' failed, ' + warns + ' warning(s).</p>';
+      APP.$('check_body').innerHTML = '<div id="check_list">' + group('error', 'Problems to fix (' + (nsub ? (errs - nsub > 0 ? (errs - nsub) + ' summary + ' : '') + nsub + ' beneficiar' + (nsub === 1 ? 'y' : 'ies') : errs) + '): the step is blocked until they are fixed.') + group('warn', 'Warnings') + (step === '1.1' ? '' : group('info', '')) + okLine + '</div><p class="note" id="check_summary">' + errs + ' failed, ' + warns + ' warning(s).</p>';
     } else {
       APP.$('check_body').innerHTML = '<p class="note" id="check_pending">' + esc(T.checkPending) + '</p>';
     }
+    if (APP.$('sec_check')) APP.$('sec_check').className = 'part' + (shown && errs ? ' haserr' : '');
     // confirm
     var conf = [APP.confirmText(step)];
     var box = '';
@@ -281,14 +281,14 @@
     APP.$('confirm_body').innerHTML = box;
     if (showAck && APP.$('warn_note_' + id)) APP.$('warn_note_' + id).oninput = function (e) { S.warnNotes[step] = e.target.value; };
     conf.forEach(function (t, i) {
-      APP.$('confirm_' + id + '_' + (i + 1)).onchange = function (e) { S.confirm[step] = S.confirm[step] || []; S.confirm[step][i] = e.target.checked; if (e.target.checked) S.checked[step] = true; APP.refresh(); };
+      APP.$('confirm_' + id + '_' + (i + 1)).onchange = function (e) { S.confirm[step] = S.confirm[step] || []; S.confirm[step][i] = e.target.checked; APP.refresh(); };
     });
     if (showAck) APP.$('confirm_' + id + '_warn').onchange = function (e) { S.ack[step] = e.target.checked; APP.updateGate(); };
     // statements
     var say = [];
     if (!errs || m.sayAlways) { try { say = m.say ? (m.say() || []) : []; } catch (e) { say = ['(could not build the statements: ' + e.message + ')']; } }
     S.statements[step] = say;
-    APP.$('say_body').innerHTML = say.length ? '<p class="note" id="say_note">Values in { } come from your file.</p>' + say.map(function (t, i) { return '<p id="say_' + id + '_' + (i + 1) + '">' + esc(t) + '</p>'; }).join('') : '<p class="note">The statements appear when all checks have passed.</p>';
+    APP.$('say_body').innerHTML = m.hideSay ? '' : say.map(function (t, i) { return '<p id="say_' + id + '_' + (i + 1) + '">' + esc(APP.plain(t)) + '</p>'; }).join('');
     APP.updateGate();
     APP.applyLock();
     if (APP.updateDownloads) APP.updateDownloads();
@@ -298,9 +298,9 @@
     var errs = checks.filter(function (c) { return c.severity === 'error'; }).length, warns = checks.filter(function (c) { return c.severity === 'warn'; }).length;
     var ticked = S.confirm[step] && S.confirm[step][0];
     var locked = !!S.done[step], last = step === '7';
-    var ok = !errs && ticked && (!warns || S.ack[step]);
+    var ok = !errs && (ticked || step === '8') && (!warns || S.ack[step]);
     var b = APP.$('btn_continue');
-    b.disabled = locked ? last : !ok;
+    b.disabled = step === '8' ? true : (locked ? last : !ok);
     b.textContent = last ? 'Finish' : 'Next';
     APP.$('btn_back').disabled = APP.idx(step) === 0;
     APP.$('gate_msg').textContent = locked ? 'Confirmed (read-only). Use Edit in the left column to change it.' : (ok ? 'Ready: press Next.' : (S.checked[step] && errs ? 'Blocked: fix the failed check(s) first.' : (ticked && warns ? 'Tick the warning box to continue.' : 'Tick the confirmation box to continue.')));

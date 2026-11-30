@@ -1,5 +1,5 @@
 {
- "description": "Tillamook example alternatives (from v3 Alternatives sheet) and the two AHP members of the v3 AHP sheet. Judgment order: X/Y, X/Z, X/L, Y/Z, Y/L, Z/L (value = first over second, Saaty 1/9..9).",
+ "description": "Tillamook example alternatives and the two AHP members; version 5: every alternative has 1 to 3 indicators with their targets; unmeasured targets count 0.33 (grade J). Judgment order: pairs of Stakeholder support, Beneficiaries participation, Environmental impact, Feasibility (value = first over second).",
  "level": "subcategory",
  "alternatives": [
   {
@@ -64,6 +64,37 @@
      "rating": 0.33,
      "grade": "E",
      "evidence": "Limited filtering behind the levee (How's My Waterway listing)"
+    }
+   ],
+   "inds": [
+    {
+     "targets": [
+      "Flooding"
+     ],
+     "indicator": "Flood zone of the road segment",
+     "source": "FEMA National Flood Hazard Layer",
+     "rating": 1,
+     "grade": "E"
+    },
+    {
+     "targets": [
+      "Water Movement"
+     ],
+     "indicator": "Extreme high-water levels",
+     "source": "NOAA Tides and Currents, Garibaldi station",
+     "rating": 0.33,
+     "grade": "E"
+    },
+    {
+     "targets": [
+      "County Agencies",
+      "Rural Resident Neighbors",
+      "Commuters"
+     ],
+     "indicator": "Members or households of the group reached by the alternative (count)",
+     "source": "Project partners and county planning documents",
+     "rating": 1,
+     "grade": "J"
     }
    ]
   },
@@ -130,6 +161,38 @@
      "grade": "E",
      "evidence": "Wetland fauna community recovers (EnviroAtlas evidence)"
     }
+   ],
+   "inds": [
+    {
+     "targets": [
+      "Anglers"
+     ],
+     "indicator": "Use or benefit of this beneficiary (trips, days or visits per year)",
+     "source": "EPA EnviroAtlas Eco-Health Relationship Browser",
+     "rating": 0.67,
+     "grade": "J"
+    },
+    {
+     "targets": [
+      "TEP & Partners",
+      "NCLC Site Landowners"
+     ],
+     "indicator": "Members or households of the group reached by the alternative (count)",
+     "source": "Project partners and county planning documents",
+     "rating": 1,
+     "grade": "J"
+    },
+    {
+     "targets": [
+      "Edible Fauna",
+      "Ecological Condition",
+      "Fauna Community"
+     ],
+     "indicator": "Wetland types and acres",
+     "source": "USFWS National Wetlands Inventory",
+     "rating": 1,
+     "grade": "E"
+    }
    ]
   },
   {
@@ -194,6 +257,36 @@
      "rating": 0.33,
      "grade": "E",
      "evidence": "Raised road edge only"
+    }
+   ],
+   "inds": [
+    {
+     "targets": [
+      "Viewscapes"
+     ],
+     "indicator": "Nearby public access points",
+     "source": "Oregon State Parks / county trail data",
+     "rating": 1,
+     "grade": "A"
+    },
+    {
+     "targets": [
+      "Open Space"
+     ],
+     "indicator": "Elevation for the platform and trail",
+     "source": "USGS National Map",
+     "rating": 0.67,
+     "grade": "A"
+    },
+    {
+     "targets": [
+      "Students and Educators",
+      "Experiencers / Viewers"
+     ],
+     "indicator": "Use or benefit of this beneficiary (trips, days or visits per year)",
+     "source": "Oregon State Parks / county trail data",
+     "rating": 1,
+     "grade": "J"
     }
    ]
   }

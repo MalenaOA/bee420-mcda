@@ -85,7 +85,7 @@
   s['2.4d'] = 'These results show which environmental attributes are relevant for evaluating your alternatives, why they are relevant and which biological and environmental features to focus on for model development. Different beneficiaries may value the same environmental attribute but disagree on how it shows up at your site.';
   s['2.5a'] = '{a}, the environmental attribute with the largest result, is held by {neff} effective stakeholder groups (cooperation potential); {b} is concentrated in {g1} and {g2}.';
   s['2.5a_none'] = '{a}, the environmental attribute with the largest result, is held by {neff} effective stakeholder groups (cooperation potential). None of the top 15 environmental attributes is concentrated in one or two groups.';
-  s['2.5b'] = 'Prioritize the shared environmental attributes ({shared}) in the design of alternatives, because many groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the group or groups that hold them.';
+  s['2.5b'] = 'Prioritize the shared environmental attributes ({shared}) in the design of alternatives, because many stakeholder groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the stakeholder group or groups that hold them.';
   s['2.5c'] = 'Among your top {n} environmental attributes: {ns} stakeholder-specific, {nc} concentrated (2 groups), {nh} shared and {np} partly shared.';
   s['3a'] = 'The largest slices of the system are {x} ({px}) on X, {y} ({py}) on Y and {z} ({pz}) on Z.';
   s['3b'] = 'Number of slices: {nx} stakeholder groups, {ny} beneficiary items and {nz} environmental attribute items.';
@@ -189,7 +189,7 @@
   s['2.5a_spec'] = '{b} is stakeholder-specific: {g1} holds {share} of its result.';
   s['2.5a_conc'] = '{b} is concentrated: {g1} and {g2} together hold {share} of its result.';
   s['2.5a_none'] = '{a}, the environmental attribute with the largest result, is held by {neff} effective stakeholder groups (cooperation potential). None of the top 15 environmental attributes is stakeholder-specific or concentrated.';
-  s['2.5b'] = 'Prioritize the top shared environmental attributes ({shared}) in the design of alternatives, because many groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the group or groups that hold them.';
+  s['2.5b'] = 'Prioritize the top shared environmental attributes ({shared}) in the design of alternatives, because many stakeholder groups gain from them. Plan monitoring and assessment of the stakeholder-specific or concentrated environmental attributes ({specific}) together with the stakeholder group or groups that hold them.';
   s['2.1b'] = '{top} is defined as: {def} Groups that score high on it gain the most priority.';
   T.howto['5.1'].text.splice(2, 0, 'You compare the four criteria X, Y, Z and L, not your alternatives. The alternatives are compared later, in step 5.4.');
   T.howto['5.3'].text.push('Spread shows how much your members disagree on a pair; the largest spread is the pair to discuss.');

@@ -2,11 +2,11 @@
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, T = window.TEXTS, E = window.ENGINE, esc = APP.esc, $ = APP.$, fill = APP.fill, pct = APP.pct;
-  var CL = ['X', 'Y', 'Z', 'L'], AX = ['X', 'Y', 'Z'];
+  var CL = E.CRITERIA4.slice(), AX = ['X', 'Y', 'Z'];
   S.top = { weights: 'ahp', outside: null, custom: false };
   function f4(x) { return Number(x).toFixed(4); }
   function wtxt(w) { return w.map(f4).join(' / '); }
-  function cnt(n, m) { var t = n + m; return n + ' synthetic member' + (n === 1 ? '' : 's') + ' of targeted groups + ' + m + ' outside member' + (m === 1 ? '' : 's') + ' (synthetic) = ' + t + ' synthetic member' + (t === 1 ? '' : 's') + ' in total'; }
+  function cnt(n, m) { var t = n + m; return n + ' synthetic member' + (n === 1 ? '' : 's') + ' of targeted stakeholder groups + ' + m + ' outside member' + (m === 1 ? '' : 's') + ' (synthetic) = ' + t + ' synthetic member' + (t === 1 ? '' : 's') + ' in total'; }
 
   function topCtx() {
     var A = APP.ahp, r = A.ctx();
@@ -32,7 +32,7 @@
 
   // ------------------------------------------------------------- 5.1
   function wbox(c) {
-    return '<h4>Weights</h4>' + APP.table('tbl_topsis_weights', ['Set', 'X', 'Y', 'Z', 'L', 'CR'], [['AHP weights carried forward'].concat(c.ahpW.map(f4), [f4(c.ahpCR)]), ['New set (other outside synthetic members)'].concat(c.newRes.w.map(f4), [f4(c.newRes.cr)])], [1, 2, 3, 4, 5]) +
+    return '<h4>Weights</h4>' + APP.table('tbl_topsis_weights', ['Set'].concat(CL, ['CR']), [['AHP weights carried forward'].concat(c.ahpW.map(f4), [f4(c.ahpCR)]), ['New set (other outside synthetic members)'].concat(c.newRes.w.map(f4), [f4(c.newRes.cr)])], [1, 2, 3, 4, 5]) +
       '<p id="used_weights"><b>Used for TOPSIS:</b> ' + (S.top.weights === 'new' ? 'the new set' : 'the AHP weights') + ' (' + wtxt(c.w) + ', CR ' + f4(c.cr) + ').</p>';
   }
   APP.steps['6.1'] = {
@@ -42,7 +42,7 @@
       var P = APP.project, n = S.top.outside.length;
       var h = '<div class="to-left" id="form_51"><p><b>Weights for TOPSIS:</b> <label style="display:inline;font-weight:normal"><input type="radio" name="tw" id="topsis_w_ahp"' + (S.top.weights === 'ahp' ? ' checked' : '') + '> AHP weights (default)</label> &nbsp; ' +
         '<label style="display:inline;font-weight:normal"><input type="radio" name="tw" id="topsis_w_new"' + (S.top.weights === 'new' ? ' checked' : '') + '> new set from re-generated synthetic members</label></p>' +
-        '<p id="top_counts" class="note">New set: ' + esc(cnt(E.topTargetedGroups(c.r.evals, c.r.ax).length, n)) + '. Outside members are groups that no alternative targets and that have a stake. Groups already used as outside members in step 5.2 (or chosen above) are not listed in the menus, so that the new set really uses other voices.</p><div class="row">';
+        '<p id="top_counts" class="note">New set: ' + esc(cnt(E.topTargetedGroups(c.r.evals, c.r.ax).length, n)) + '. Outside members are stakeholder groups that no alternative targets and that have a stake. Stakeholder groups already used as outside members in step 5.2 (or chosen above) are not listed in the menus, so that the new set really uses other voices.</p><div class="row">';
       S.top.outside.forEach(function (cur, k) {
         var opts = c.cand.filter(function (i) { return i === cur || (S.top.outside.indexOf(i) < 0 && c.ahpSel.indexOf(i) < 0); });
         h += '<div><label for="top_out_' + (k + 1) + '">Outside member ' + (k + 1) + ' (for the new set)</label><select id="top_out_' + (k + 1) + '">' + opts.map(function (i) { return '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + esc(P.groups[i].name) + '</option>'; }).join('') + '</select></div>';
@@ -61,7 +61,7 @@
       var out = [], s = c.w.reduce(function (a, b) { return a + b; }, 0);
       if (Math.abs(s - 1) < 1e-9) out.push({ severity: 'ok', msg: 'The weights sum to 1 (' + s.toFixed(6) + ').' }); else out.push({ severity: 'error', msg: 'The weights sum to ' + s.toFixed(6) + ', not 1.', fix: 'Go back to Stage 5.' });
       if (S.top.weights === 'new') {
-        if (c.newRes.cr >= 0.1) out.push({ severity: 'warn', msg: 'The new set has CR = ' + c.newRes.cr.toFixed(4) + ', not below 0.10.', fix: 'Choose other outside groups or use the AHP weights.' });
+        if (c.newRes.cr >= 0.1) out.push({ severity: 'warn', msg: 'The new set has CR = ' + c.newRes.cr.toFixed(4) + ', not below 0.10.', fix: 'Choose other outside stakeholder groups or use the AHP weights.' });
         else out.push({ severity: 'ok', msg: 'The new set is consistent (CR = ' + c.newRes.cr.toFixed(4) + ').' });
       }
       return out;
@@ -135,7 +135,7 @@
     out.methodsAgree = W === TW;
     out.targets = [];
     [W, R].forEach(function (a) { AX.forEach(function (A) { ev[a].idx[A].forEach(function (i, j) {
-      var t = S.alts[a][A][j]; out.targets.push([ev[a].code, A, ax[A][i].name, t.rating, t.grade || 'no indicator']);
+      var t = S.alts[a][A][j]; out.targets.push([ev[a].code, A, ax[A][i].name, t.rating, t.nInd ? t.grade : 'J (no indicator)']);
     }); }); });
     var baseTop = TW, changes = [], tested = 0, mostS = null, altsE = r.alts;
     ev.forEach(function (e, a) {
@@ -193,14 +193,14 @@
   function flip(d) { return d === 'below' ? 'above' : 'below'; }
   function robustHtml() {
     var o = robustness(), k0 = comparison(), lab = APP.is520() ? T.required520 : T.optional420;
-    var h = '<section class="part" id="sec_robust" style="border-left-color:#8E46A6"><h3>Robustness panel</h3><p class="note" id="robust_label"><b>' + esc(lab) + '</b></p>';
+    var h = '<section id="sec_robust"><h4>Robustness of the result</h4>';
     if (!o.methodsAgree) h += '<p id="robust_disagree"><b>' + esc(fill(T.say['G1_disagree'], { a: o.codeW, b: o.codeTW })) + '</b></p>';
     h += '<h4>(a) Targets, effect ratings and evidence grades of the AHP-preferred alternative (' + esc(o.codeW) + ') and the runner-up (' + esc(o.codeR) + ')</h4>' + APP.table('tbl_robust_targets', ['Alternative', 'Axis', 'Target', 'Effect rating', 'Evidence grade'], o.targets, [3]);
     h += '<h4>(b) One-level rating test (one rating at a time, moved one level up or down; levels 1, 0.67, 0.33, 0.11)</h4><p id="robust_rating_summary">' + o.tested + ' single rating changes tested (one rating moved one level at a time). The AHP winner changes in ' + o.nA + ' and the TOPSIS winner changes in ' + o.nT + '. Most sensitive rating (smallest AHP gap between ' + esc(o.codeW) + ' and ' + esc(o.codeR) + '): ' + esc(o.most ? o.most.alt + ', ' + o.most.axis + ' target ' + o.most.target + ', rating ' + o.most.from + ' to ' + o.most.to + ' (AHP gap ' + f4(o.most.gap) + ')' : 'none') + '.</p>';
     if (o.changes.length) h += APP.table('tbl_robust_rating', ['Alternative', 'Axis', 'Target', 'From', 'To', 'AHP winner', 'TOPSIS winner'], o.changes.slice(0, 15).map(function (c) { return [c.alt, c.axis, c.target, c.from, c.to, c.ahpWinner, c.topWinner]; }), [3, 4]);
-    function beCell(v) { return inRange(v.star) ? f4(v.star) + ' (' + v.dir + ' this weight)' : 'none in 0..1'; }
+    function beCell(v) { return inRange(v.star) ? f4(v.star) + ' (' + v.dir + ' this weight)' : 'never'; }
     function beRows(list, nowW, win) { return [['Weight now', f4(nowW[0]), f4(nowW[1]), f4(nowW[2]), f4(nowW[3])]].concat(list.map(function (r) { return [r.code].concat(r.vals.map(beCell)); })); }
-    h += '<h4>(c) Break-even weights: one row per alternative. Each cell is the weight of one criterion at which that alternative overtakes the winner (the other weights are rescaled proportionally); the text says on which side of it the winner stays ahead; "none in 0..1" means it never overtakes.</h4>' +
+    h += '<h4>(c) Break-even weights: one row per alternative. Each cell is the weight of one criterion at which that alternative overtakes the winner (the other weights are rescaled proportionally); the text says on which side of it the winner stays ahead; "never" means it does not overtake for any weight.</h4>' +
       '<h5>AHP: winner ' + esc(o.codeW) + '</h5>' + APP.table('tbl_robust_breakeven', ['Alternative'].concat(CL), beRows(o.beAhp, k0.wAhp)) +
       '<h5>TOPSIS: winner ' + esc(o.codeTW) + '</h5>' + APP.table('tbl_robust_breakeven_topsis', ['Alternative'].concat(CL), beRows(o.beTop, k0.c.w));
     h += '<h4>(d) Condition</h4><p id="robust_condition">' + esc(APP.plain(robustStatement(o))) + '</p></section>';
@@ -234,19 +234,9 @@
       var k = comparison(), ev = k.ev, og = APP.ahp.outsideGroups(k.c.r), A = APP.ahp;
       var rows = ev.map(function (e, i) { return [e.code, e.name, f4(k.ahp.global[i]), k.ahp.rank[i], f4(k.top.C[i]), k.top.rank[i]]; });
       var add = Math.min(2, og.remaining);
-      el.innerHTML = '<h4>Final comparison (scores are not comparable between methods; compare ranks)</h4>' + APP.table('tbl_comparison', ['Code', 'Alternative', 'AHP priority', 'AHP rank', 'TOPSIS closeness C', 'TOPSIS rank'], rows, [2, 3, 4, 5]) +
-        '<p class="note" id="cmp_weights">AHP weights: ' + wtxt(A.carried(k.c.r).res.w) + '. TOPSIS weights: ' + wtxt(k.c.w) + ' (' + esc(k.c.source) + ').</p>' +
-        '<p id="cmp_counts">' + esc(A.countText(k.c.r)) + '.</p>' +
+      el.innerHTML = '<h4>Final comparison</h4>' + APP.table('tbl_comparison', ['Code', 'Alternative', 'AHP priority', 'AHP rank', 'TOPSIS closeness C', 'TOPSIS rank'], rows, [2, 3, 4, 5]) +
         (T.methodTable ? '<h4>Which question does each method answer?</h4><div class="scrollx">' + APP.table('tbl_howto', T.methodTable.head, T.methodTable.rows) + '</div>' : '') +
-        '<p class="viewctl"><button id="btn_more_members"' + (add > 0 ? '' : ' disabled') + '>' + (add > 0 ? 'Return to Step 5.2 to add ' + add + ' more outside member' + (add === 1 ? '' : 's') : 'No more outside groups to add.') + '</button><br><span class="note" id="more_note">' + (add > 0 ? og.remaining + ' outside group' + (og.remaining === 1 ? ' is' : 's are') + ' still available.' : 'Every group that is not targeted and has a stake is already an outside member.') + '</span></p>' + robustHtml();
-      $('btn_more_members').onclick = function () {
-        var og2 = A.outsideGroups(k.c.r), a2 = Math.min(2, og2.remaining); if (a2 < 1) return;
-        var nm = APP.resetNames('5.2', true);
-        APP.askConfirm('Adding ' + a2 + ' outside member' + (a2 === 1 ? '' : 's') + ' returns to Step 5.2 and resets ' + (nm || 'nothing else') + ' (your entries there are kept but must be confirmed again). Continue?', function () {
-          S.ahp.nOutside += a2; S.rerunLine = 're-run with ' + S.ahp.nOutside + ' outside synthetic members'; S.ahp.outsideCustom = false; S.top.custom = false; S.top.outside = null;
-          APP.invalidateFrom('5.2'); APP.go('5.2');
-        });
-      };
+        robustHtml();
     },
     checks: function () {
       var c = topCtx(); if (!c) return [{ severity: 'error', msg: 'Stages 4 to 6 are not complete.', fix: 'Complete the earlier stages.' }];

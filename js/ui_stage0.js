@@ -35,7 +35,7 @@
       ['Project name', (i.project || '(empty)') + ' (' + i.project.length + ' of ' + LIM.project + ' characters)'], ['Decision question', i.question || '(empty)'], ['Spatial boundary', i.spatial || '(empty)'], ['Temporal boundary', i.temporal || '(empty)'], ['Functional boundary', i.functional || '(empty)']]);
   }
   function changed() {
-    collect(); card();
+    collect();
     if (S.done['1.1']) APP.invalidateFrom('1.1');
     if (APP.current === '1.1') { renderSummary(); APP.refresh(); }
   }
@@ -50,8 +50,8 @@
         '<label for="bound_spatial">Spatial boundary</label><textarea id="bound_spatial" maxlength="' + LIM.boundary + '">' + esc(i.spatial) + '</textarea>' +
         '<label for="bound_temporal">Temporal boundary</label><textarea id="bound_temporal" maxlength="' + LIM.boundary + '">' + esc(i.temporal) + '</textarea>' +
         '<label for="bound_functional">Functional boundary</label><textarea id="bound_functional" maxlength="' + LIM.boundary + '">' + esc(i.functional) + '</textarea></div>' +
-        '<div id="info_card"></div>';
-      membersBox(); card();
+        '';
+      membersBox();
       $('sel_course').onchange = function () { collect(); if (S.info.course === 'BEE 520') S.info.members = S.info.members.slice(0, 1); membersBox(); changed(); };
       ['project_name', 'decision_question', 'bound_spatial', 'bound_temporal', 'bound_functional'].forEach(function (id) { $(id).oninput = changed; });
     },
@@ -79,10 +79,7 @@
       if (i.question.length >= 15 && !/^how should\b/i.test(i.question)) c.push({ severity: 'warn', msg: 'The decision question does not start with "How should ...". The case study uses this form.', fix: 'Consider rewriting it as "How should [who decides] [what is decided] ...?". You may keep it if your instructor agrees.' });
       return c;
     },
-    say: function () {
-      var i = S.info, who = i.course === 'BEE 520' ? 'Student: ' + (i.members[0] || '') + '.' : 'Team members: ' + APP.list(i.members) + '.';
-      return [APP.fill(T.say['1.1a'], { project: i.project, course: i.course, who: who }), 'Decision question: {' + i.question + '}'];
-    }
+    say: function () { return []; }
   };
 
   // ------------------------------------------------------------- FST file
@@ -90,6 +87,7 @@
   function loadText(name, text) {
     var parsed = FEGS.parse(text);
     S.file = { name: name, text: text, parsed: parsed };
+    parsed.project.projectName = String(parsed.project.projectName || '').replace(/\s*\(BEE 420 example\)\s*$/i, '');   // the practice file carries a label that is not part of the project name
     APP.project = parsed.project;
     APP.res = parsed.project.analysis || null;
     S.seed = ENGINE.hashString(text);
@@ -105,11 +103,13 @@
     if (!el) return;
     if (nm) nm.textContent = f ? 'Loaded: ' + f.name : 'No file loaded';
     el.innerHTML = '';
+    var i = S.info, base = [['Course section', i.course || '(not chosen)'], [i.course === 'BEE 520' ? 'Student' : 'Team members', (i.members || []).filter(Boolean).join(', ') || '(none)'], ['Project name', i.project || '(empty)']];
+    if (!(f && f.parsed.project.valid)) el.innerHTML = APP.table('tbl_file_summary', ['Item', 'Value'], base);
     if (f && f.parsed.project.valid) {
       var p = f.parsed.project, st = p.stats, m = window.NESCS_MAP;
-      var rows = [['Project name', p.projectName], ['FST version', p.version || '(not stated)'], ['Stakeholder groups', st.nGroups],
+      var rows = base.concat([['FST version', p.version || '(not stated)'], ['Stakeholder groups', st.nGroups],
         ['Beneficiary categories used', st.benCategoriesUsed.length + ' of the ' + m.beneficiary_categories.length + ' beneficiary categories of the NESCS Plus classification'], ['Beneficiary subcategories used', st.nBenUsed + ' of the ' + m.beneficiary_subcategories.length + ' beneficiary subcategories of the NESCS Plus classification'],
-        ['Environmental attribute categories used', st.attrCategoriesUsed.length + ' of the ' + m.attribute_categories.length + ' environmental attribute categories of the NESCS Plus classification'], ['Environmental attribute subcategories used', st.attrUsed.length + ' of the ' + m.attribute_subcategories.length + ' environmental attribute subcategories of the NESCS Plus classification']];
+        ['Environmental attribute categories used', st.attrCategoriesUsed.length + ' of the ' + m.attribute_categories.length + ' environmental attribute categories of the NESCS Plus classification'], ['Environmental attribute subcategories used', st.attrUsed.length + ' of the ' + m.attribute_subcategories.length + ' environmental attribute subcategories of the NESCS Plus classification']]);
       el.innerHTML = APP.table('tbl_file_summary', ['Item', 'Value'], rows);
     }
   }
@@ -120,7 +120,7 @@
   function useTillamook() {
     var text = window.TILLAMOOK_FEGS, i = S.info;
     if (!text) return;
-    i.course = 'BEE 420'; i.nMembers = 2; i.members = ['Tillamook example 1', 'Tillamook example 2'];
+    i.course = 'BEE 420'; i.nMembers = 2; i.members = ['Student A', 'Student B'];
     i.question = TILL_INFO.question; i.spatial = TILL_INFO.spatial; i.temporal = TILL_INFO.temporal; i.functional = TILL_INFO.functional;
     loadText('tillamook_example.fegs', text);
     i.project = (APP.project && APP.project.projectName) || '';
@@ -130,7 +130,7 @@
     show: function (el) {
       var f = S.file;
       el.innerHTML = '<div class="to-left" id="form_file"><label for="file_fegs">FST project file (.fegs)</label><input type="file" id="file_fegs" accept=".fegs,.json"> <span class="note" id="file_name"></span>' +
-        '<p class="note">The file is read in your browser only. To replace it, choose another file (all later results are recalculated).</p><p><button type="button" id="btn_use_tillamook">Use the Tillamook example</button></p><p class="note">Loads the practice project of the class activity and fills in this step; you still confirm it. Files that you download from the website start with the name of your FST project.</p></div><div id="summary_1_1"></div>';
+        '<p class="note">The file is read in your browser only. To replace it, choose another file (all later results are recalculated).</p><p><button type="button" id="btn_use_tillamook">Use the Tillamook example</button></p><p class="note">Loads the practice project of the class activity and fills in this step; you still confirm it.</p></div><div id="summary_1_1"></div>';
       $('file_fegs').onchange = function (e) {
         var file = e.target.files[0];
         if (!file) return;
@@ -155,10 +155,7 @@
       }
       return out;
     },
-    say: function () {
-      var p = APP.project, st = p.stats;
-      return [APP.fill(T.say['1.1b'], { project: p.projectName, groups: st.nGroups, bcats: st.benCategoriesUsed.length, bsubs: st.nBenUsed, acats: st.attrCategoriesUsed.length, nbcats: window.NESCS_MAP.beneficiary_categories.length, nacats: window.NESCS_MAP.attribute_categories.length, asubs: st.attrUsed.length })];
-    }
+    say: function () { return []; }
   };
 
   APP.steps['1.1'] = {
