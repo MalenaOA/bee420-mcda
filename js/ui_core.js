@@ -168,8 +168,7 @@
     var m = APP.steps[step], el = APP.$('screen');
     var how = APP.howtoFor(step) || { text: [] };
     var tips = (APP.coopHtml ? APP.coopHtml(step) : '') + (APP.feedbackHtml ? APP.feedbackHtml(step) : '');
-    var task = step === '1.1' ? '' : ' <span class="note">(' + esc(String(T.stepTasks[step]).replace(/\s*\(([^()]*)\)/g, ', $1')) + ')</span>';
-    el.innerHTML = '<h2 id="step_title">' + (step.indexOf('.') < 0 ? 'Stage ' + step : 'Step ' + step) + ': ' + esc(T.stepNames[step]) + task + '</h2>' +
+    el.innerHTML = '<h2 id="step_title">' + (step.indexOf('.') < 0 ? 'Stage ' + step : 'Step ' + step) + ': ' + esc(T.stepNames[step]) + '</h2>' +
       '<div class="cols">' +
       '<aside class="col" id="col_left">' + part('sec_inputs', 'Inputs', '<p class="note" id="lock_line">' + esc(T.lockLine) + '</p><div id="inputs_body"></div>') + '</aside>' +
       '<div class="col" id="col_centre">' + part('sec_show', 'Results', '<div id="show_body"></div>') + part('sec_dl', 'Downloads', '<div id="dl_body"></div>') + part('sec_confirm', 'Confirm', '<div id="lock_note"></div><div id="confirm_body"></div>') + part('sec_check', 'Check', '<div id="check_body"></div>') + '</div>' +
