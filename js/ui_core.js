@@ -4,7 +4,7 @@
   'use strict';
   var T = window.TEXTS;
   var APP = window.APP = {
-    STEPS: ['1.1', '2.1', '2.2', '2.3', '2.4', '2.5', '3', '4.1', '4.2', '4.3', '5.1', '5.2', '5.3', '5.4', '6.1', '6.2', '7', '8'],
+    STEPS: ['1.1', '2.1', '2.2', '2.3', '2.4', '2.5', '3', '4.1', '4.2', '4.3', '5.1', '5.2', '5.3', '6.1', '7', '8'],
     steps: {},
     current: '1.1',
     state: {
@@ -32,8 +32,8 @@
   APP.$ = function (id) { return document.getElementById(id); };
   APP.fill = function (tpl, vars) { return tpl.replace(/\{(\w+)\}(%?)/g, function (m, k, p) { return vars[k] === undefined ? m : (NOBRACE[k] ? vars[k] + p : '{' + vars[k] + p + '}'); }); };
   APP.plain = function (t) { return String(t).replace(/\{([^{}]*)\}/g, '$1'); }; // statements without the braces (report notes, CSV)
-  APP.pct = function (x, d) { return (x * 100).toFixed(d === undefined ? 1 : d); };
-  APP.num = function (x, d) { return Number(x).toFixed(d === undefined ? 2 : d); };
+  APP.pct = function (x, d) { return (x * 100).toFixed(d === undefined ? 3 : d); };   // v7: three decimals unless a count or rank is meant
+  APP.num = function (x, d) { return Number(x).toFixed(d === undefined ? 3 : d); };
   APP.list = function (a) { // "a, b and c"
     if (a.length <= 1) return a.join('');
     return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -75,7 +75,7 @@
     var fs = 14, bh = 20, gap = 5, max = 0, lw = 0, textW = 0;
     items.forEach(function (i) { if (i.value > max) max = i.value; lw = Math.max(lw, tw(lab(i.label), fs)); textW = Math.max(textW, tw(i.text || '', fs + 1)); });
     lw = Math.min(330, lw + 10);
-    var bw = Math.max(150, PW - lw - textW - 20), W = Math.max(PW, lw + bw + textW + 20), ax = axis(lw, 8 + items.length * (bh + gap), bw, max, opt.xLabel || 'Measure of relative priority', fs), H = Math.max(PH, 8 + items.length * (bh + gap) + 48);
+    var bw = Math.max(150, PW - lw - textW - 20), W = Math.max(PW, lw + bw + textW + 20), ax = axis(lw, 8 + items.length * (bh + gap), bw, max, opt.xLabel || 'Measure of relative priority', fs), H = 8 + items.length * (bh + gap) + 48;
     var s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     items.forEach(function (it, k) {
       var y = 8 + k * (bh + gap), L = it.value / ax.top * bw;
@@ -94,7 +94,7 @@
     var bw = Math.max(150, PW - lw - 70), W = Math.max(PW, lw + bw + 70), colW = 0;
     keys.forEach(function (k) { colW = Math.max(colW, tw(lab(k), fs) + 24); });
     var cols = Math.max(1, Math.min(keys.length, Math.floor((W - 20) / colW))), legendRows = Math.ceil(keys.length / cols), ay = 8 + rows.length * (bh + gap);
-    var ax = axis(lw, ay, bw, max, opt.xLabel || 'Measure of relative priority', fs), H = Math.max(PH, ay + 50 + legendRows * 20 + 8);
+    var ax = axis(lw, ay, bw, max, opt.xLabel || 'Measure of relative priority', fs), H = ay + 50 + legendRows * 20 + 8;
     var s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     rows.forEach(function (r, k) {
       var y = 8 + k * (bh + gap), x = lw;
@@ -104,7 +104,7 @@
         if (L > 0) s += '<rect x="' + x + '" y="' + y + '" width="' + L + '" height="' + bh + '" fill="' + PAL[j % PAL.length] + '" stroke="#fff" stroke-width="0.5"><title>' + esc(r.label + ' / ' + keys[j] + ': ' + v.toFixed(2)) + '</title></rect>';
         x += L;
       });
-      s += '<text x="' + (x + 4) + '" y="' + (y + 13) + '" font-size="' + fs + '">' + r.total.toFixed(1) + '</text>';
+      s += '<text x="' + (x + 4) + '" y="' + (y + 13) + '" font-size="' + fs + '">' + r.total.toFixed(3) + '</text>';
     });
     var ly = ay + 50;
     keys.forEach(function (k, j) {
@@ -118,7 +118,7 @@
     var fs = 14, r = 170, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
     its.forEach(function (i) { tot += i.value; });
     its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(lab(i.txt), fs)); });
-    var W = PW, H = PH, cx = W / 2, cy = r + 20, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
+    var cols0 = Math.max(1, Math.min(its.length, Math.floor((PW - 20) / (lw + 26)))), W = PW, H = r + 20 + 30 + Math.ceil(its.length / cols0) * 22 + 20, cx = W / 2, cy = r + 20, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     its.forEach(function (it, j) {
       var a1 = ang, a2 = ang + (tot > 0 ? it.value / tot : 0) * 2 * Math.PI, col = PAL[j % PAL.length];
       ang = a2;
@@ -147,9 +147,11 @@
     for (var i = 0; i < APP.idx(step); i++) if (!S.done[APP.STEPS[i]]) return false;
     return true;
   };
+  function clipUiTxt(t, max) { t = String(t == null ? '' : t); t = t.replace(/\S{81,}/g, function (m) { return m.slice(0, 77) + '\u2026'; }); return t.length > max ? t.slice(0, max - 1) + '\u2026' : t; }
+  function clipUi(c) { c.msg = clipUiTxt(c.msg, 600); c.fix = clipUiTxt(c.fix, 600); if (Array.isArray(c.items)) c.items = c.items.map(function (x) { return typeof x === 'string' ? clipUiTxt(x, 160) : x; }); return c; }
   APP.stepChecks = function (step) {
     var m = APP.steps[step];
-    try { return m.checks() || []; } catch (e) { return [{ severity: 'error', msg: 'Internal error while checking: ' + e.message, fix: 'Reload the page.' }]; }
+    try { return (m.checks() || []).map(function (c) { return clipUi(c); }); } catch (e) { return [{ severity: 'error', msg: 'Internal error while checking: ' + e.message, fix: 'Reload the page.' }]; }
   };
 
   // ------------------------------------------------------------- screen framework (three columns)
@@ -171,7 +173,7 @@
       '<div class="cols">' +
       '<aside class="col" id="col_left">' + part('sec_inputs', 'Inputs', '<p class="note" id="lock_line">' + esc(T.lockLine) + '</p><div id="inputs_body"></div>') + '</aside>' +
       '<div class="col" id="col_centre">' + part('sec_show', 'Results', '<div id="show_body"></div>') + part('sec_dl', 'Downloads', '<div id="dl_body"></div>') + part('sec_confirm', 'Confirm', '<div id="lock_note"></div><div id="confirm_body"></div>') + part('sec_check', 'Check', '<div id="check_body"></div>') + '</div>' +
-      '<aside class="col" id="col_right">' + part('sec_how', 'How to read your results', how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '') + (how.html || '') + '<div id="say_body" class="say"></div>') + tips + '</aside></div>';
+      '<aside class="col" id="col_right">' + part('sec_how', 'How to read your results', '<div class="subbox" id="box_defs"><h4>DEFINITIONS</h4>' + how.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (how.table ? APP.table('tbl_howto', how.table.head, how.table.rows) : '') + (how.html || '') + (how.htmlFn ? how.htmlFn() : '') + ((T.nescsSteps && T.nescsSteps[step]) ? '<p class="nescs" id="nescs_note">' + esc(T.nescsNote) + '</p>' : '') + '</div><div class="subbox" id="box_eval"><h4>EVALUATION</h4><div id="say_body" class="say"></div></div>') + tips + '</aside></div>';
     m.show(APP.$('show_body'));
     if (step === '8') { APP.$('sec_confirm').hidden = true; APP.$('sec_how').hidden = true; }
     APP.place();
@@ -307,6 +309,8 @@
   };
   APP.continueStep = function () {
     var step = APP.current, i = APP.idx(step);
+    // do not trust the disabled attribute: re-run the checks and refuse to advance on any error
+    if (!S.done[step] && step !== '8' && APP.stepChecks(step).some(function (c) { return c.severity === 'error'; })) { APP.updateGate(); return; }
     if (!S.done[step]) {
       (S.seen || []).forEach(function (x) { if (x.step === step) x.status = (S.cur[step] || []).indexOf(x.msg) < 0 ? 'fixed before confirming' : (x.sev === 'warn' ? 'warning acknowledged at confirmation' : 'open'); });
       S.done[step] = true;

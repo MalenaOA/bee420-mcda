@@ -1,10 +1,10 @@
-/* Stage 5: AHP (4.1 human members, 4.2 synthetic members, 4.3 group judgment and consistency, 4.4 alternatives and synthesis). */
+/* Stage 5: AHP (5.1 pairwise judgments of the members, 5.2 synthetic members with Tables 9 and 10, 5.3 alternatives and synthesis with Tables 11 to 13). */
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, T = window.TEXTS, E = window.ENGINE, esc = APP.esc, $ = APP.$, fill = APP.fill, pct = APP.pct;
   var CL = E.CRITERIA4.slice(), CNAME = CL;
-  S.ahp = { resolve: '', nOutside: 2, judg: {}, outside: null, outsideCustom: false, carry: 'all', discussion: '', ov: {}, reasons: {} };
-  function f3(x) { return Number(x).toFixed(4); }
+  S.ahp = { resolve: '', nOutside: 2, judg: {}, outside: null, outsideCustom: false };
+  function f3(x) { return Number(x).toFixed(3); }
   function wtxt(w) { return w.map(f3).join(' / '); }
 
   function members() { return S.info.members.map(function (n, i) { return n || ('Member ' + (i + 1)); }); }
@@ -22,7 +22,7 @@
     return r;
   }
   function candidates(r) { // groups no alternative targets and that have a stake (a beneficiary profile)
-    var P = APP.project, targeted = {}, cand = [];
+    var P = APP.project, targeted = Object.create(null), cand = [];
     r.alts.forEach(function (a) { a.X.forEach(function (t) { targeted[t.target] = true; }); });
     P.groups.forEach(function (g, i) { if (!targeted[g.name] && APP.res.c3.groupTotal[i] > 0) cand.push(i); });
     return cand;
@@ -58,7 +58,7 @@
     r.judg = g; r.M = M; return r;
   }
   function carried(r) {
-    var s = allSets(r), js = S.ahp.carry === 'humans' ? s.humansJ : s.allJ;
+    var s = allSets(r), js = s.allJ;   // v7: the weights always use the judgments of all members (students and synthetic members)
     return { s: s, js: js, res: groupResult(js) };
   }
 
@@ -75,15 +75,15 @@
   function memberTable() {
     var hum = humanJ(), rows = [];
     hum.forEach(function (h, i) {
-      if (h.j) { var r = E.ahpWeights(E.matrixFromJudgments(h.j)); rows.push([h.name].concat(r.w.map(f3), [r.lambda.toFixed(4), r.ci.toFixed(4), r.cr.toFixed(4), r.cr < 0.1 ? 'OK' : 'CR too high'])); }
+      if (h.j) { var r = E.ahpWeights(E.matrixFromJudgments(h.j)); rows.push([h.name].concat(r.w.map(f3), [r.lambda.toFixed(3), r.ci.toFixed(3), r.cr.toFixed(3), r.cr < 0.1 ? 'OK' : 'CR too high'])); }
       else rows.push([h.name, '', '', '', '', '', '', '', 'incomplete (' + h.count + ' of 6)']);
     });
     var hj = hum.filter(function (h) { return h.j; }).map(function (h) { return h.j; });
-    if (hj.length > 1) { var gr = E.ahpWeights(E.matrixFromJudgments(E.groupJudgments(hj))); rows.push(['Group (geometric mean)'].concat(gr.w.map(f3), [gr.lambda.toFixed(4), gr.ci.toFixed(4), gr.cr.toFixed(4), gr.cr < 0.1 ? 'OK' : 'CR above 0.10: step 5.3 blocks if this version is carried forward'])); }
+    if (hj.length > 1) { var gr = E.ahpWeights(E.matrixFromJudgments(E.groupJudgments(hj))); rows.push(['Group (geometric mean)'].concat(gr.w.map(f3), [gr.lambda.toFixed(3), gr.ci.toFixed(3), gr.cr.toFixed(3), gr.cr < 0.1 ? 'OK' : 'CR above 0.10 (members only; step 5.2 checks the group with the synthetic members)'])); }
     return APP.table('tbl_member_weights', ['Member'].concat(CL.map(function (c) { return 'Weight: ' + c; }), ['lambda max', 'CI', 'CR', 'Status']), rows, [1, 2, 3, 4, 5, 6, 7]);
   }
   function findCycles(j6) { // judgments forming a cycle A > B > C > A
-    var M = E.matrixFromJudgments(j6), out = [], seen = {};
+    var M = E.matrixFromJudgments(j6), out = [], seen = Object.create(null);
     for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) for (var c = 0; c < 4; c++) {
       if (a === b || b === c || a === c) continue;
       if (M[a][b] > 1 + 1e-9 && M[b][c] > 1 + 1e-9 && M[c][a] > 1 + 1e-9) { var key = [a, b, c].sort().join(''); if (seen[key]) continue; seen[key] = 1; out.push(CL[a] + ' > ' + CL[b] + ' > ' + CL[c] + ' > ' + CL[a]); }
@@ -133,38 +133,48 @@
         if (!h.j) { bad++; out.push({ severity: 'error', msg: (ind ? 'You have' : h.name + ' has') + ' entered ' + h.count + ' of 6 judgments.', fix: ind ? 'Choose a value for every pair in your row.' : 'Choose a value for every pair in the row of ' + h.name + '.' }); return; }
         var r = E.ahpWeights(E.matrixFromJudgments(h.j));
         var cyc = r.cr >= 0.1 ? findCycles(h.j) : '';
-        if (r.cr >= 0.1) out.push({ severity: 'warn', msg: (ind ? 'Your judgments have' : APP.trunc(h.name) + ': ') + ' CR = ' + r.cr.toFixed(4) + ', which is not below 0.10: the judgments are inconsistent. This is allowed here, but Step 5.3 blocks if the group CR that you carry forward is above 0.10.', fix: (cyc ? 'These weights are not meaningful: the judgments form a cycle (' + cyc + '). Revise the pairs. ' : '') + (ind ? T.individual.review : 'Ask ' + h.name + ' to review the pairs (if A is more important than B and B more than C, then A should be clearly more important than C).') });
+        if (r.cr >= 0.1) out.push({ severity: 'warn', msg: (ind ? 'Your judgments have' : APP.trunc(h.name) + ': ') + ' CR = ' + r.cr.toFixed(3) + ', which is not below 0.10: the judgments are inconsistent. This is allowed here, but step 5.2 blocks if the group CR of all members is above 0.10.', fix: (cyc ? 'These weights are not meaningful: the judgments form a cycle (' + cyc + '). Revise the pairs. ' : '') + (ind ? T.individual.review : 'Ask ' + h.name + ' to review the pairs (if A is more important than B and B more than C, then A should be clearly more important than C).') });
       });
       var hjs = hum.filter(function (h) { return h.j; }).map(function (h) { return h.j; });
-      if (hjs.length > 1) { var gr2 = E.ahpWeights(E.matrixFromJudgments(E.groupJudgments(hjs))); if (gr2.cr >= 0.1) out.push({ severity: 'warn', msg: 'The group CR of your members is ' + gr2.cr.toFixed(4) + ', above 0.10. Step 5.3 will block if you carry the members-only version forward.', fix: 'Let the members revise the pairs with the largest disagreement, or plan to carry forward the version with synthetic members (it must also be below 0.10).' }); }
+      if (hjs.length > 1) { var gr2 = E.ahpWeights(E.matrixFromJudgments(E.groupJudgments(hjs))); if (gr2.cr >= 0.1) out.push({ severity: 'warn', msg: 'The group CR of your members is ' + gr2.cr.toFixed(3) + ', above 0.10. Step 5.2 checks the group CR of all members (with the synthetic members) and blocks if it is above 0.10.', fix: 'Let the members revise the pairs on which they disagree most.' }); }
       if (!bad) out.unshift({ severity: 'ok', msg: ind ? 'You entered the 6 pairwise judgments.' : 'All members entered the 6 pairwise judgments.' });
       return out;
     },
     say: function () {
-      return humanJ().map(function (h) { var r = E.ahpWeights(E.matrixFromJudgments(h.j)); return fill(T.say['5.1'], { member: h.name, w: wtxt(r.w), cr: r.cr.toFixed(4) }); });
+      return humanJ().map(function (h) { var r = E.ahpWeights(E.matrixFromJudgments(h.j)); return fill(T.say['5.1'], { member: h.name, w: wtxt(r.w), cr: r.cr.toFixed(3) }); });
     }
   };
 
-  // ------------------------------------------------------------- 4.2
-  function synTable(r) {
-    var syn = synthetic(r);
-    function jt(x) { return x >= 1 ? String(Math.round(x * 100) / 100) : '1/' + Math.round(1 / x); }
-    return '<h4>Judgments of the synthetic members</h4>' + APP.table('tbl_synthetic', ['Synthetic member', 'Why'].concat(E.PAIR_LABELS),
-      syn.map(function (m) { return [APP.project.groups[m.groupIndex].name, m.why].concat(m.judgments.map(jt)); }), [2, 3, 4, 5, 6, 7]) +
-      '<h4>Weights and consistency of the synthetic members</h4>' + APP.table('tbl_synthetic_weights', ['Synthetic member'].concat(CL.map(function (c) { return 'Weight: ' + c; }), ['CR', 'Status']),
-        syn.map(function (m) { return [APP.project.groups[m.groupIndex].name].concat(m.weights.map(f3), [m.cr.toFixed(4), m.cr < 0.1 ? 'OK' : 'CR above 0.10 (rounding to the Saaty scale)']); }), [1, 2, 3, 4, 5]);
+  // ------------------------------------------------------------- 5.2: Table 9 and Table 10
+  function jt(x) { return x >= 1 ? String(Math.round(x * 100) / 100) : '1/' + Math.round(1 / x); }   // Saaty scale: 1 to 9 or 1/2 to 1/9
+  function memberList(r) { // students first, then the synthetic members: {name, j (6), w (4), cr}
+    var s = allSets(r), out = [];
+    s.hum.forEach(function (h) { if (h.j) { var w = E.ahpWeights(E.matrixFromJudgments(h.j)); out.push({ name: h.name, j: h.j, w: w.w, cr: w.cr }); } });
+    s.syn.forEach(function (m) { out.push({ name: APP.project.groups[m.groupIndex].name + ' (synthetic)', j: m.judgments, w: m.weights, cr: m.cr }); });
+    return out;
+  }
+  function table9(r) {
+    var ms = memberList(r), g = groupResult(allSets(r).allJ);
+    return { head: ['Member'].concat(E.PAIR_LABELS), rows: ms.map(function (m) { return [m.name].concat(m.j.map(jt)); }).concat([['All members (geometric mean)'].concat(g.judg.map(f3))]) };
+  }
+  function table10(r) {
+    var ms = memberList(r), g = groupResult(allSets(r).allJ);
+    return { head: ['Member'].concat(CL, ['CR']), rows: ms.map(function (m) { return [m.name].concat(m.w.map(f3), [f3(m.cr)]); }).concat([['All members (used)'].concat(g.w.map(f3), [f3(g.cr)])]) };
   }
   APP.steps['5.2'] = {
     show: function (el) {
       var r = ctx();
       if (!r) { el.innerHTML = '<p>Complete Stage 4 first.</p>'; return; }
       var og = outsideGroups(r), P = APP.project;
-      var h = '<div class="to-left" id="form_42"><p class="note">Only stakeholder groups that no alternative targets and that have a beneficiary profile can be outside members. The default outside members are drawn at random; you may choose others.</p><div class="row">';
+      var h = '<div class="to-left" id="form_52"><p class="note">Only stakeholder groups that no alternative targets and that have a beneficiary profile can be outside members. The default outside members are drawn at random; you may choose others.</p><div class="row">';
       og.sel.forEach(function (cur, k) {
         h += '<div><label for="syn_out_' + (k + 1) + '">Outside member ' + (k + 1) + '</label><select id="syn_out_' + (k + 1) + '">' +
           og.cand.filter(function (i) { return i === cur || og.sel.indexOf(i) < 0; }).map(function (i) { return '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + esc(P.groups[i].name) + '</option>'; }).join('') + '</select></div>';
       });
-      h += '</div></div><p id="syn_counts"><b>' + esc(countText(r)) + '</b></p><div id="syn_box"><div class="scroll">' + synTable(r) + '</div></div>';
+      var t9 = table9(r), t10 = table10(r);
+      h += '</div></div><p id="syn_counts"><b>' + esc(countText(r)) + '</b></p><div id="syn_box">' +
+        '<h4>Table 9. Pairwise comparison of criteria</h4><div class="scroll">' + APP.table('tbl_t9', t9.head, t9.rows, [1, 2, 3, 4, 5, 6]) + '</div>' +
+        '<h4>Table 10. Criterion Weights</h4>' + APP.table('tbl_t10', t10.head, t10.rows, [1, 2, 3, 4, 5]) + '</div>';
       el.innerHTML = h;
       og.sel.forEach(function (_, k) {
         $('syn_out_' + (k + 1)).onchange = function () {
@@ -177,209 +187,90 @@
       var n = needAlts(); if (n) return n;
       var r = ctx(), og = outsideGroups(r), out = [];
       if (og.sel.some(function (x, k) { return og.sel.indexOf(x) !== k; })) { out.push({ severity: 'error', msg: 'The outside members must be different stakeholder groups.', fix: 'Choose different stakeholder groups.' }); return out; }
+      if (!allSets(r).humansJ.length) return [{ severity: 'error', msg: 'There are no member judgments to aggregate.', fix: 'Go back to step 5.1.' }];
       if (og.cand.length < S.ahp.nOutside) out.push({ severity: 'warn', msg: og.cand.length === 0 ? 'No stakeholder group is left outside the alternatives, so no outside members can be added.' : 'Only ' + og.cand.length + ' stakeholder group' + (og.cand.length === 1 ? ' is' : 's are') + ' not targeted by any alternative and ' + (og.cand.length === 1 ? 'has' : 'have') + ' a beneficiary profile, so fewer than ' + S.ahp.nOutside + ' outside members are possible.', fix: 'This is allowed. Fewer outside voices are heard.' });
       out.push({ severity: 'ok', msg: countText(r) + '. Outside members are stakeholder groups that no alternative targets and that have a stake.' });
-      var sy0 = synthetic(r);
+      var c = carried(r);
+      if (c.res.cr < 0.1) out.push({ severity: 'ok', msg: 'The judgments of all members are consistent: CR = ' + c.res.cr.toFixed(3) + ' (below 0.10).' });
+      else out.push({ severity: 'error', msg: 'The judgments of all members are inconsistent: CR = ' + c.res.cr.toFixed(3) + ' is not below 0.10.', fix: 'Choose other outside members above, or go back to step 5.1 and revise the pairs (if A is more important than B and B more than C, then A should be clearly more important than C).' });
+      var sy0 = c.s.syn;
       for (var a1 = 0; a1 < sy0.length; a1++) for (var b1 = a1 + 1; b1 < sy0.length; b1++) {
         var same = sy0[a1].judgments.every(function (v, k) { return Math.abs(v - sy0[b1].judgments[k]) < 1e-9; });
         if (!same) continue;
         var pa = APP.project.groups[sy0[a1].groupIndex], pb = APP.project.groups[sy0[b1].groupIndex];
         var sameProf = Object.keys(pa.profile).length === Object.keys(pb.profile).length && Object.keys(pa.profile).every(function (k) { return pa.profile[k] === pb.profile[k]; });
-        out.push({ severity: 'info', msg: 'Note: ' + APP.gdisp(pa.name) + ' and ' + APP.gdisp(pb.name) + ' have identical stakes and judgments because ' + (sameProf ? 'their beneficiary profiles are identical (and so are their environmental attribute interests)' : 'they hold the same beneficiaries in the targeted alternatives and the ratings are the same') + '. Identical members count twice in the geometric mean.', fix: '' });
+        out.push({ severity: 'info', msg: 'Note: ' + APP.gdisp(pa.name) + ' and ' + APP.gdisp(pb.name) + ' have identical stakes and judgments because ' + (sameProf ? 'their beneficiary profiles are identical (and so are their ecosystem attribute interests)' : 'they hold the same beneficiaries in the targeted alternatives and the ratings are the same') + '. Identical members count twice in the geometric mean.', fix: '' });
       }
-      synthetic(r).forEach(function (m) { if (m.cr >= 0.1) out.push({ severity: 'info', msg: 'Note (no confirmation needed): synthetic member ' + APP.project.groups[m.groupIndex].name + ' has CR = ' + m.cr.toFixed(4) + '. Synthetic judgments are rounded to the Saaty scale and limited to 1/9..9, which creates inconsistency; the group geometric mean is what is checked in step 5.3.', fix: '' }); });
+      c.s.syn.forEach(function (m) { if (m.cr >= 0.1) out.push({ severity: 'info', msg: 'Note (no confirmation needed): synthetic member ' + APP.project.groups[m.groupIndex].name + ' has CR = ' + m.cr.toFixed(3) + '. Synthetic judgments are rounded to the Saaty scale and limited to 1/9..9, which creates inconsistency; only the CR of all members together must be below 0.10.', fix: '' }); });
+      c.s.hum.forEach(function (h) { if (h.j && E.ahpWeights(E.matrixFromJudgments(h.j)).cr >= 0.1 && c.res.cr < 0.1) out.push({ severity: 'warn', msg: (APP.is520() ? 'Your own judgments are' : APP.trunc(h.name) + "'s own judgments are") + ' inconsistent (CR = ' + E.ahpWeights(E.matrixFromJudgments(h.j)).cr.toFixed(3) + ') although the CR of all members passes.', fix: 'Review the pairs in step 5.1; you may continue and explain it in your report.' }); });
       return out;
     },
     say: function () {
-      var r = ctx(), syn = synthetic(r);
-      return [fill(T.say['5.2'], { list: APP.list(syn.map(function (m) { return APP.project.groups[m.groupIndex].name; })), counts: countText(r), note: 'They are optional extra voices built from the profile of each stakeholder group; the same stakeholder group is never used twice.' })];
+      var r = ctx(), syn = synthetic(r), c = carried(r);
+      return [fill(T.say['5.2'], { list: APP.list(syn.map(function (m) { return APP.project.groups[m.groupIndex].name; })), counts: countText(r), note: 'They are optional extra voices built from the profile of each stakeholder group; the same stakeholder group is never used twice.' }),
+        fill(T.say['5.2w'], { w: wtxt(c.res.w), cr: f3(c.res.cr), n: String(c.js.length) })];
     }
   };
 
-  // ------------------------------------------------------------- 4.3
-  function widest(js) {
-    var sp = E.judgmentSpread(js), mx = Math.max.apply(null, sp.spread), tied = [];
-    sp.spread.forEach(function (v, k) { if (v >= mx - 1e-9) tied.push(k); });
-    return { sp: sp, tied: tied, label: tied.map(function (k) { return E.PAIR_LABELS[k]; }).join(' and '), value: mx };
-  }
-  function spreadTable(js) {
-    var w = widest(js);
-    return { sp: w.sp, html: APP.table('tbl_spread', ['Pair', 'Smallest judgment', 'Largest judgment', 'Spread = max - min of ln(judgment)', 'Widest'],
-      E.PAIR_LABELS.map(function (p, k) { var v = js.map(function (m) { return m[k]; }); return [p, Math.min.apply(null, v).toFixed(4), Math.max.apply(null, v).toFixed(4), w.sp.spread[k].toFixed(4), w.tied.indexOf(k) >= 0 ? 'YES' : '']; }), [1, 2, 3]) };
-  }
-  function compareHtml(r) {
-    var s = allSets(r), a = s.humansJ.length ? groupResult(s.humansJ) : null, b = groupResult(s.allJ);
-    var rows = [];
-    E.PAIR_LABELS.forEach(function (p, k) { rows.push([p + ' (group judgment)', a ? a.judg[k].toFixed(4) : '', b.judg[k].toFixed(4)]); });
-    CL.forEach(function (c, i) { rows.push(['Weight ' + c, a ? a.w[i].toFixed(4) : '', b.w[i].toFixed(4)]); });
-    rows.push(['lambda max', a ? a.lambda.toFixed(4) : '', b.lambda.toFixed(4)], ['CI', a ? a.ci.toFixed(4) : '', b.ci.toFixed(4)], ['CR', a ? a.cr.toFixed(4) : '', b.cr.toFixed(4)],
-      ['Members', s.humansJ.length + ' member' + (s.humansJ.length === 1 ? '' : 's'), countText(r)]);
-    humanJ().forEach(function (h) { if (h.j) rows.push(['CR of ' + h.name + ' (own judgments)', E.ahpWeights(E.matrixFromJudgments(h.j)).cr.toFixed(4), '']); });
-    return APP.table('tbl_group_compare', ['', 'Members only', 'Members + synthetic'], rows, [1, 2]);
-  }
-  function oneHuman() { return members().length === 1; }
-  // when the other version of the group judgment passes, name the option that resolves the inconsistency
-  function resolveOption(r, c, one) {
-    var s = allSets(r), other = S.ahp.carry === 'humans' ? s.allJ : s.humansJ;
-    if (!other.length) return '';
-    var o = groupResult(other);
-    if (o.cr >= 0.1) return '';
-    var name = S.ahp.carry === 'humans' ? (one ? 'my judgments + synthetic members' : 'Team + synthetic members') : (one ? 'my judgments only' : 'Team only');
-    return 'In the left column choose \"Carry forward: ' + name + '\" (CR ' + o.cr.toFixed(3) + '), which is consistent.';
-  }
-  APP.steps['5.3'] = {
-    show: function (el) {
-      var r = ctx();
-      if (!r) { el.innerHTML = '<p>Complete Stage 4 first.</p>'; return; }
-      var one = oneHuman();
-      var teamTxt = one ? 'my judgments only' : 'Team only', allTxt = one ? 'my judgments + synthetic members' : 'Team + synthetic members';
-      var left = '<p><b>Carry forward:</b></p><label style="font-weight:normal"><input type="radio" name="carry" id="carry_humans"' + (S.ahp.carry === 'humans' ? ' checked' : '') + '> ' + teamTxt + '</label>' +
-        '<label style="font-weight:normal"><input type="radio" name="carry" id="carry_all"' + (S.ahp.carry === 'all' ? ' checked' : '') + '> ' + allTxt + ' (default)</label>' +
-        '<label for="spread_discussion">' + (one ? esc(T.individual.spreadLabel) : 'Discussion: why do members disagree on the pair with the widest spread, and how do you resolve it? (required)') + '</label><textarea id="spread_discussion" class="wide" rows="6" style="height:130px" maxlength="600">' + esc(S.ahp.discussion) + '</textarea>';
-      var h = '<div class="to-left" id="form_43">' + left + '</div><div id="compare_box">' + compareHtml(r) + '</div><div id="spread_box"></div>';
-      el.innerHTML = h;
-      function upd() {
-        var rr = ctx(), c = carried(rr);
-        var hjs = allSets(rr).humansJ, sj = allSets(rr).syn.map(function (m) { return m.judgments; });
-        $('spread_box').innerHTML = one ? '' : '<h4>Spread among the members</h4>' + spreadTable(hjs).html + '<p class="note" id="spread_note">Spread shows how much your members disagree on a pair; the largest spread is the pair to discuss.</p>' + '<p id="spread_widest">Widest spread among the members: ' + esc(widest(hjs).label) + (widest(hjs).tied.length > 1 ? ' (tied). Discuss one of these pairs below.' : '. Discuss this pair below.') + '</p>' + (sj.length > 1 ? '<h4>Spread among the synthetic members (for information)</h4>' + spreadTable(sj).html.replace('id="tbl_spread"', 'id="tbl_spread_synth"') : '');
-        $('compare_box').innerHTML = compareHtml(rr);
-      }
-      upd();
-      ['carry_humans', 'carry_all'].forEach(function (id) { $(id).onchange = function () { S.ahp.carry = id === 'carry_humans' ? 'humans' : 'all'; APP.invalidateFrom('5.3'); upd(); APP.refresh(); }; });
-      $('spread_discussion').oninput = function (e) { S.ahp.discussion = e.target.value; APP.invalidateFrom('5.3'); APP.refresh(); };
-    },
-    checks: function () {
-      var n = needAlts(); if (n) return n;
-      var r = ctx(), c = carried(r), out = [], one = oneHuman();
-      if (!c.js.length) return [{ severity: 'error', msg: 'There are no member judgments to aggregate.', fix: 'Go back to step 5.1.' }];
-      if (c.res.cr < 0.1) out.push({ severity: 'ok', msg: 'The group matrix is consistent: CR = ' + c.res.cr.toFixed(4) + ' (below 0.10).' });
-      else out.push({ severity: 'error', msg: 'The group matrix is inconsistent: CR = ' + c.res.cr.toFixed(4) + ' is not below 0.10.', fix: resolveOption(r, c, one) || 'Neither version passes: go back to step 5.1 and revise the pairs' + (one ? '.' : ' (start with the pair that has the widest spread).') });
-      if (c.res.cr < 0.1) humanJ().forEach(function (h) { if (h.j) { var rr = E.ahpWeights(E.matrixFromJudgments(h.j)); if (rr.cr >= 0.1) out.push({ severity: 'warn', msg: (APP.is520() ? 'Your own judgments are' : APP.trunc(h.name) + "'s own judgments are") + ' inconsistent (CR = ' + rr.cr.toFixed(4) + ') although the group matrix passes.', fix: 'Review the pairs in step 5.1 (for example if X > Y and Y > Z then X should be clearly > Z); you may continue and explain it in your report.' }); } });
-      out.push({ severity: 'info', msg: 'The CR of the synthetic members is for information only; only the group CR must be below 0.10.', fix: '' });
-      var need = one ? 'your strongest judgment' : 'the pair with the widest spread among the members (' + widest(allSets(r).humansJ).label + ')';
-      if ((S.ahp.discussion || '').trim().length < 15) out.push({ severity: 'error', msg: 'The explanation of ' + need + ' is missing or shorter than 15 characters.', fix: 'Write at least one sentence in the box below.' });
-      else out.push({ severity: 'ok', msg: 'The explanation of ' + need + ' is recorded.' });
-      return out;
-    },
-    say: function () {
-      var r = ctx(), s = allSets(r), a = s.humansJ.length ? groupResult(s.humansJ) : null, b = groupResult(s.allJ), c = carried(r), w = widest(s.humansJ.length ? s.humansJ : c.js);
-      return [(fill(T.say['5.3a'], { wh: a ? wtxt(a.w) : 'n/a', crh: a ? a.cr.toFixed(4) : 'n/a', wa: wtxt(b.w), cra: b.cr.toFixed(4), carry: S.ahp.carry === 'humans' ? 'your own judgments only' : 'your judgments plus the synthetic members' })) + ' Report both versions.',
-        oneHuman() ? fill(T.say['5.3b_one'], { pair: w.label }) : fill(T.say['5.3b'], { pair: w.label, sp: w.value.toFixed(4) })];
-    }
-  };
-
-  // ------------------------------------------------------------- 4.4
-  function parseOv(str) {
-    str = String(str || '').trim(); if (!str) return null;
-    var m = str.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
-    var v = m ? parseFloat(m[1]) / parseFloat(m[2]) : (/^\d*\.?\d+$/.test(str) ? parseFloat(str) : NaN);
-    return v;
-  }
-  function overrides() { // {c: {"i,j": v}}; an override is applied only when its value and reason pass the checks
-    var o = {}, probs = [], pending = {}, keys = {};
-    Object.keys(S.ahp.ov).forEach(function (k) { keys[k] = 1; }); Object.keys(S.ahp.reasons).forEach(function (k) { keys[k] = 1; });
-    Object.keys(keys).forEach(function (key) {
-      var p = key.split('_'), c = +p[0], i = +p[1], j = +p[2], raw = String(S.ahp.ov[key] || '').trim(), why = String(S.ahp.reasons[key] || '').trim(), lb = 'the override for ' + CL[c] + ' (alternatives ' + (i + 1) + ' vs ' + (j + 1) + ')';
-      if (!raw && !why) return;
-      if (!raw && why) { probs.push({ key: key, sev: 'warn', msg: 'Reason ignored: no override value was entered for ' + CL[c] + ' (alternatives ' + (i + 1) + ' vs ' + (j + 1) + ').', fix: 'Enter the override value, or clear the reason.' }); return; }
-      var v = parseOv(raw), okv = v >= 1 / 9 - 1e-9 && v <= 9 + 1e-9;
-      if (!okv) { probs.push({ key: key, sev: 'error', msg: 'The value "' + raw + '" for ' + lb + ' is not a number from 1/9 to 9. It is not applied and it blocks Continue until you correct or clear it.', fix: 'Type a number between 1/9 and 9 (for example 2, 0.5 or 1/3), or clear the box.' }); pending[key] = true; return; }
-      if (!why) { probs.push({ key: key, sev: 'error', msg: 'Write a reason for ' + lb + '. It is not applied until you do (this blocks Continue).', fix: 'Write the reason in the Reason box next to the value.' }); pending[key] = true; return; }
-      o[c] = o[c] || {}; o[c][i + ',' + j] = v;
-    });
-    return { o: o, probs: probs, pending: pending };
-  }
-  function synthesis(r) {
-    var c = carried(r), ov = overrides();
-    var syn = E.ahpSynthesis(r.matrix, c.res.w, ov.o);
-    return { c: c, syn: syn, ov: ov };
-  }
-  function f4(x) { return Number(x).toFixed(4); }
-  function ratioNote(a, b) { // text about capping of the ratio judgment
-    if (a === 0 && b === 0) return ' (both scores 0: judgment 1)';
-    if (b === 0) return ' (capped at 9 because the second alternative scores 0)';
-    if (a === 0) return ' (capped at 1/9 because the first alternative scores 0)';
-    var raw = a / b;
-    if (raw > 9) return ' (capped at 9: the real ratio is ' + raw.toFixed(1) + ', and a judgment cannot be larger than 9; for example 0.40 against 0.02 gives 20, so 9 is used)';
-    if (raw < 1 / 9) return ' (capped at 1/9: ratio ' + raw.toFixed(3) + ')';
-    return '';
-  }
+  // ------------------------------------------------------------- 5.3: decision matrix, Tables 11 to 13
   function cappedLabel(a, b) { // null when the ratio is not capped
     if (a === 0 && b === 0) return '1 (both scores 0)';
     if (b === 0) return '9 (capped: score 0)';
     if (a === 0) return '1/9 (capped: score 0)';
     var raw = a / b;
-    if (raw > 9) return '9 (capped: ratio ' + raw.toFixed(1) + ')';
+    if (raw > 9) return '9 (capped: ratio ' + raw.toFixed(3) + ')';
     if (raw < 1 / 9) return '1/9 (capped: ratio ' + raw.toFixed(3) + ')';
     return null;
   }
-  function usedTextFull(c, i, j, r) {
-    var key = c + '_' + i + '_' + j, perf = r.matrix.map(function (row) { return row[c]; }), base = E.altJudgments(perf)[i][j], ov = overrides();
-    var raw = String(S.ahp.ov[key] || '').trim();
-    if (!raw) { var cl = cappedLabel(perf[i], perf[j]); return (cl || f4(base)) + (String(S.ahp.reasons[key] || '').trim() ? ' (reason ignored: no override value)' : (cl ? '' : ' (ratio of the scores)')); }
-    if (ov.pending[key]) return f4(base) + ' (override "' + raw + '" not applied: ' + (!String(S.ahp.reasons[key] || '').trim() ? 'write a reason' : 'value outside 1/9 to 9') + ')';
-    if (!raw && String(S.ahp.reasons[key] || '').trim()) return f4(base) + ' (reason ignored: no override value)';
-    return f4(parseOv(raw)) + ' (override applied; reason: ' + S.ahp.reasons[key].trim() + ')';
+  function synthesis(r) {
+    var c = carried(r), syn = E.ahpSynthesis(r.matrix, c.res.w, {});
+    return { c: c, syn: syn, ov: { o: {}, probs: [], pending: {} } };
   }
-  function checksErrors() { return APP.stepChecks('5.4').filter(function (c) { return c.severity === 'error'; }).length; }
-  function synthHtml(r) {
-    var x = synthesis(r), s = x.syn, w = x.c.res.w, ev = r.evals;
-    var rows = [['Criterion weight'].concat(w.map(f3), ['', ''])];
-    ev.forEach(function (e, k) { rows.push([e.code].concat(s.local.map(function (l) { return f3(l[k]); }), [f3(s.global[k]), s.rank[k]])); });
-    var h = '<h4>Synthesis: global priority = sum of (weight x local priority)</h4>' + APP.table('tbl_synthesis', ['Alternative'].concat(CL, ['Global priority', 'Rank']), rows, [1, 2, 3, 4, 5, 6]);
-    var bad = checksErrors();
-    h += '<p id="synth_result">Best alternative: <b>' + esc(ev[s.best].code) + '</b>; margin over second (best - second) / best = ' + pct(s.margin, 1) + '% (' + (bad ? 'result not final: fix the failed checks' : s.verdict) + ').</p>';
-    h += '<p class="note" id="local_cr">Consistency of the alternative comparisons (CR): ' + s.localCR.map(function (c2, i) { return CL[i] + ' ' + c2.toFixed(4); }).join(', ') + '.</p>';
-    return h;
+  function ahpTables(r) {
+    var x = synthesis(r), s = x.syn, ev = r.evals, M = r.matrix, rows11 = [], order = E.orderDesc(s.global.length, function (i) { return s.global[i]; });
+    for (var i = 0; i < ev.length; i++) for (var j = i + 1; j < ev.length; j++) {
+      rows11.push([ev[i].code + ' vs ' + ev[j].code].concat(CL.map(function (_, c) { var cl = cappedLabel(M[i][c], M[j][c]); return cl || f3(E.altJudgments(M.map(function (row) { return row[c]; }))[i][j]); })));
+    }
+    return {
+      x: x,
+      dm: { head: ['Alternative'].concat(CL), rows: ev.map(function (e, k) { return [e.code].concat(M[k].map(f3)); }) },
+      t11: { head: ['Pair'].concat(CL), rows: rows11 },
+      t12: { head: ['Alternative'].concat(CL), rows: ev.map(function (e, k) { return [e.code].concat(s.local.map(function (l) { return f3(l[k]); })); }) },
+      t13: { head: ['Alternative', 'Global priority', 'Rank'], rows: order.map(function (k) { return [ev[k].code, f3(s.global[k]), s.rank[k]]; }) }
+    };
   }
-  function updateUsed(r) { document.querySelectorAll('span[data-used]').forEach(function (sp) { var k = sp.dataset.used.split('_'); sp.textContent = usedTextFull(+k[0], +k[1], +k[2], r); }); }
-  APP.steps['5.4'] = {
+  APP.steps['5.3'] = {
     show: function (el) {
       var r = ctx();
       if (!r) { el.innerHTML = '<p>Complete Stage 4 first.</p>'; return; }
-      var x = synthesis(r), h = '<p>Criteria weights carried forward (' + CL.join(' / ') + '): <b id="weights_carried">' + wtxt(x.c.res.w) + '</b> (CR ' + x.c.res.cr.toFixed(4) + ', ' + (S.ahp.carry === 'humans' ? 'humans only' : 'humans + synthetic') + ').</p>';
-      var left = '<p class="note">Optional: override a ratio judgment (value from 1/9 to 9, e.g. 2, 0.5 or 1/3). Every override needs a reason.</p>';
-      for (var c = 0; c < 4; c++) {
-        h += '<h4>' + CNAME[c] + '</h4><table id="tbl_alt_' + CL[c] + '"><tr><th>Pair</th><th>Scores</th><th>Ratio judgment (first over second)</th><th>Judgment used</th></tr>';
-        left += '<h5 style="margin:8px 0 2px 0">' + CNAME[c] + '</h5><table class="inputs" id="tbl_ov_' + CL[c] + '"><tr><th>Pair</th><th>Override</th><th>Reason</th></tr>';
-        for (var i = 0; i < r.evals.length; i++) for (var j = i + 1; j < r.evals.length; j++) {
-          var key = c + '_' + i + '_' + j, pi = r.matrix[i][c], pj = r.matrix[j][c], rj = E.altJudgments(r.matrix.map(function (row) { return row[c]; }))[i][j];
-          h += '<tr><td>' + esc(r.evals[i].code + ' vs ' + r.evals[j].code) + '</td><td>' + f3(pi) + ' / ' + f3(pj) + '</td><td>' + esc(cappedLabel(pi, pj) || rj.toFixed(4)) + '</td><td><span id="used_' + CL[c] + '_' + (i + 1) + '_' + (j + 1) + '" data-used="' + key + '"></span></td></tr>';
-          left += '<tr><td>' + esc(r.evals[i].code + ' vs ' + r.evals[j].code) + '</td>' +
-            '<td><input type="text" id="ov_' + CL[c] + '_' + (i + 1) + '_' + (j + 1) + '" data-key="' + key + '" data-w="ov" maxlength="12" value="' + esc(S.ahp.ov[key] || '') + '"></td>' +
-            '<td><input type="text" id="ovr_' + CL[c] + '_' + (i + 1) + '_' + (j + 1) + '" data-key="' + key + '" data-w="reason" maxlength="150" value="' + esc(S.ahp.reasons[key] || '') + '"></td></tr>';
-        }
-        h += '</table>'; left += '</table>';
-      }
-      h += '<div id="synth_box">' + synthHtml(r) + '</div>';
-      el.innerHTML = '<div class="to-left" id="form_44">' + left + '</div>' + h;
-      updateUsed(r);
-      el.querySelectorAll('input[data-key]').forEach(function (inp) {
-        inp.oninput = function () {
-          if (inp.dataset.w === 'ov') S.ahp.ov[inp.dataset.key] = inp.value; else S.ahp.reasons[inp.dataset.key] = inp.value;
-          APP.invalidateFrom('5.4'); var rr = ctx(); updateUsed(rr); $('synth_box').innerHTML = synthHtml(rr); APP.refresh(); $('synth_box').innerHTML = synthHtml(rr);
-        };
-      });
+      var t = ahpTables(r), s = t.x.syn, ev = r.evals;
+      el.innerHTML = '<p>Criterion weights used (Table 10, all members): <b id="weights_carried">' + esc(wtxt(t.x.c.res.w)) + '</b> (' + esc(CL.join(' / ')) + '; CR ' + f3(t.x.c.res.cr) + ').</p>' +
+        '<h4>Decision matrix (scores from Stage 4)</h4>' + APP.table('tbl_decision_matrix', t.dm.head, t.dm.rows, [1, 2, 3, 4]) +
+        '<h4>Table 11. Pairwise comparison matrix of alternatives</h4>' + APP.table('tbl_t11', t.t11.head, t.t11.rows, [1, 2, 3, 4]) +
+        '<h4>Table 12. Alternative Priority Weights</h4>' + APP.table('tbl_t12', t.t12.head, t.t12.rows, [1, 2, 3, 4]) +
+        '<h4>Table 13. Alternatives Rank by AHP</h4>' + APP.table('tbl_t13', t.t13.head, t.t13.rows, [1, 2]) +
+        '<p id="synth_result">Best alternative: <b>' + esc(ev[s.best].code) + '</b>; margin over second (best - second) / best = ' + pct(s.margin) + '% (' + s.verdict + ').</p>' +
+        '<p class="note" id="local_cr">Consistency of the alternative comparisons (CR): ' + s.localCR.map(function (c2, i) { return CL[i] + ' ' + c2.toFixed(3); }).join(', ') + '.</p>';
     },
     checks: function () {
       var n = needAlts(); if (n) return n;
-      var r = ctx(), x = synthesis(r), out = [], hasOv = Object.keys(x.ov.o).length > 0;
-      if (x.c.res.cr >= 0.1) out.push({ severity: 'error', msg: 'The criteria matrix is inconsistent: CR = ' + x.c.res.cr.toFixed(4) + '.', fix: 'Go back to step 5.3.' });
-      x.ov.probs.forEach(function (p) { out.push({ severity: p.sev, msg: p.msg, fix: p.fix }); });
-      x.syn.localCR.forEach(function (c, i) { if (c >= 0.1) out.push({ severity: 'warn', msg: 'The comparison of the alternatives under ' + CL[i] + ' has CR = ' + c.toFixed(4) + ((x.ov.o[i] && Object.keys(x.ov.o[i]).length) ? ' after the overrides.' : ' because ratio judgments are limited to 1/9..9 (a score of 0 or a ratio beyond 9 is capped).'), fix: (x.ov.o[i] && Object.keys(x.ov.o[i]).length) ? 'Check that your overrides are consistent with each other.' : 'Either override the capped pair with a reasoned judgment (value from 1/9 to 9 and a reason), or accept the warning: the cap comes from a score of 0, which is not an override.' }); });
-      if (!out.length) out.push({ severity: 'ok', msg: 'Criteria matrix consistent (CR ' + x.c.res.cr.toFixed(4) + ')' + (hasOv ? '; every override has a valid value and a reason.' : '; no overrides entered.') });
+      var r = ctx(), x = synthesis(r), out = [];
+      if (x.c.res.cr >= 0.1) out.push({ severity: 'error', msg: 'The criteria matrix is inconsistent: CR = ' + x.c.res.cr.toFixed(3) + '.', fix: 'Go back to step 5.2.' });
+      x.syn.localCR.forEach(function (c, i) { if (c >= 0.1) out.push({ severity: 'warn', msg: 'The comparison of the alternatives under ' + CL[i] + ' has CR = ' + c.toFixed(3) + ' because ratio judgments are limited to 1/9..9 (a score of 0 or a ratio beyond 9 is capped).', fix: 'This is allowed: the cap comes from the scores of Stage 4. Mention it in your report.' }); });
+      if (!out.length) out.push({ severity: 'ok', msg: 'Criteria matrix consistent (CR ' + x.c.res.cr.toFixed(3) + '); the alternatives are compared with the ratio of their scores.' });
       return out;
     },
     say: function () {
       var r = ctx(), x = synthesis(r), s = x.syn, w = x.c.res.w, ev = r.evals, out = [];
       var order = E.orderDesc(s.global.length, function (i) { return s.global[i]; });
-      out.push(fill(T.say['5.4a'], { a: ev[s.best].name + ' (' + ev[s.best].code + ')', m: pct(s.margin, 1), b: ev[order[1]] ? ev[order[1]].code : '-' }));
+      out.push(fill(T.say['5.3a'], { a: ev[s.best].name + ' (' + ev[s.best].code + ')', m: pct(s.margin), b: ev[order[1]] ? ev[order[1]].code : '-' }));
       var wo = E.orderDesc(4, function (i) { return w[i]; }).map(function (i) { return CL[i] + ' ' + f3(w[i]); }).join(' > ');
-      out.push(fill(T.say['5.4b'], { order: wo, cr: x.c.res.cr.toFixed(4) }));
-      out.push(fill(T.say['5.4c'], { list: order.map(function (i) { return ev[i].code + ' ' + f3(s.global[i]); }).join(', ') }));
-      if (s.margin < 0.05) out.push(T.say['5.4d']);
+      out.push(fill(T.say['5.3b'], { order: wo, cr: f3(x.c.res.cr) }));
+      out.push(fill(T.say['5.3c'], { list: order.map(function (i) { return ev[i].code + ' ' + f3(s.global[i]); }).join(', ') }));
+      if (s.margin < 0.05) out.push(T.say['5.3d']);
       return out;
     }
   };
-  APP.ahp = { countText: countText, candidates: candidates, ctx: ctx, carried: carried, allSets: allSets, synthetic: synthetic, groupResult: groupResult, outsideGroups: outsideGroups, humanJ: humanJ, synthesis: synthesis, f3: f3, wtxt: wtxt };
+  APP.ahp = { countText: countText, candidates: candidates, ctx: ctx, carried: carried, allSets: allSets, synthetic: synthetic, groupResult: groupResult, outsideGroups: outsideGroups, humanJ: humanJ, synthesis: synthesis, f3: f3, wtxt: wtxt,
+    table9: table9, table10: table10, ahpTables: ahpTables, cappedLabel: cappedLabel };
 })();

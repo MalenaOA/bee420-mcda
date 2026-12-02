@@ -95,7 +95,7 @@
     S.history = S.history || [];
     S.history.push({ file: name, checks: parsed.checks.filter(function (c) { return c.severity !== 'ok'; }).map(function (c) { return { step: c.step, sev: c.severity, msg: c.msg, fix: c.fix || '' }; }) });
     APP.invalidateFrom('1.1');
-    S.rerunLine = ''; S.ahp.outside = null; S.ahp.outsideCustom = false; S.ahp.nOutside = 2; S.top.outside = null; S.top.custom = false; S.ui.cell = null; APP.axes = null;
+    S.rerunLine = ''; S.ahp.outside = null; S.ahp.outsideCustom = false; S.ahp.nOutside = 2; S.ui.cell = null; APP.axes = null;
     if (APP.current === '1.1') { renderSummary(); APP.refresh(); }
   }
   function renderSummary() {
@@ -108,8 +108,8 @@
     if (f && f.parsed.project.valid) {
       var p = f.parsed.project, st = p.stats, m = window.NESCS_MAP;
       var rows = base.concat([['FST version', p.version || '(not stated)'], ['Stakeholder groups', st.nGroups],
-        ['Beneficiary categories used', st.benCategoriesUsed.length + ' of the ' + m.beneficiary_categories.length + ' beneficiary categories of the NESCS Plus classification'], ['Beneficiary subcategories used', st.nBenUsed + ' of the ' + m.beneficiary_subcategories.length + ' beneficiary subcategories of the NESCS Plus classification'],
-        ['Environmental attribute categories used', st.attrCategoriesUsed.length + ' of the ' + m.attribute_categories.length + ' environmental attribute categories of the NESCS Plus classification'], ['Environmental attribute subcategories used', st.attrUsed.length + ' of the ' + m.attribute_subcategories.length + ' environmental attribute subcategories of the NESCS Plus classification']]);
+        ['Beneficiary Classes used', st.benCategoriesUsed.length + ' of the ' + m.beneficiary_categories.length + ' Beneficiary Classes of the NESCS Plus classification'], ['Beneficiary Subclasses I used', st.nBenUsed + ' of the ' + m.beneficiary_subcategories.length + ' Beneficiary Subclasses I of the NESCS Plus classification'],
+        ['Ecological End-Products used', st.attrCategoriesUsed.length + ' of the ' + m.attribute_categories.length + ' Ecological End-Products of the NESCS Plus classification'], ['Ecosystem Attributes used', st.attrUsed.length + ' of the ' + m.attribute_subcategories.length + ' Ecosystem Attributes of the NESCS Plus classification']]);
       el.innerHTML = APP.table('tbl_file_summary', ['Item', 'Value'], rows);
     }
   }
@@ -146,9 +146,10 @@
       var f = S.file;
       if (!f) return [{ severity: 'error', msg: 'No FST project file has been uploaded yet.', fix: 'Choose your saved .fegs file above.' }];
       var out = [], pc = f.parsed.checks;
+      var fbEl = document.getElementById('fb_1_1'); if (fbEl && APP.feedbackHtml) { var tmp = document.createElement('div'); tmp.innerHTML = APP.feedbackHtml('1.1'); if (tmp.firstChild) fbEl.parentNode.replaceChild(tmp.firstChild, fbEl); }
       pc.forEach(function (c) { if (c.id === 'project_name' && /new project/i.test(f.parsed.project.projectName)) return; if (c.step === '1.1' || MISSING.indexOf(c.id) >= 0) out.push({ severity: c.severity, msg: c.msg, fix: c.fix }); });
       if (f.parsed.project.valid) {
-        if (/^\s*new project\s*$/i.test(f.parsed.project.projectName)) out.push({ severity: 'error', msg: 'The project in the file still has the default name "New Project".', fix: 'Give the project a real name: type it above and in the FEGS Scoping Tool (Project name field, then Save Name), save the project (File > Save) and upload the file again.' });
+        if (/^\s*new project\s*$/i.test(f.parsed.project.projectName)) out.push({ severity: 'warn', id: 'default_name', msg: 'The project in the file still has the default name "New Project".', fix: 'Give the project a real name: type it above and in the FEGS Scoping Tool (Project name field, then Save Name), save the project (File > Save) and upload the file again.' });
         else if (FEGS.sameName(f.parsed.project.projectName, S.info.project)) out.push({ severity: 'ok', msg: 'The project name in the file matches the project name typed above.' });
         else out.push({ severity: 'error', msg: 'The project name in the file ("' + f.parsed.project.projectName + '") is not the same as the project name typed above ("' + S.info.project + '").',
           fix: 'Either rename the project in the FEGS Scoping Tool to "' + S.info.project + '", save and upload again, or correct the project name above.' });

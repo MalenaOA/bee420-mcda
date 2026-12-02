@@ -1,4 +1,4 @@
-/* Stage 8: report notes, PNG screenshots of the cubes and the list of all downloads (CSV builders are in downloads.js). */
+/* Stage 8: report notes and the list of all downloads (mandatory items first, then the OPTIONAL group; CSV builders are in downloads.js and downloads_a.js). */
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, T = window.TEXTS, E = window.ENGINE, esc = APP.esc, $ = APP.$, fill = APP.fill;
@@ -13,15 +13,15 @@
   // ------------------------------------------------------------- report notes
   var PROMPT = {
     '1': 'Task 1 and the FST file: report every check that failed or warned and what you corrected in the FST.',
-    '2': 'Tasks 2 to 8 (final report sections 2 to 5): the FEGS results; report the failed or warned checks and the priority lost, present the shared-interest matrix (step 2.5), classify the environmental attributes (shared, partly shared, concentrated, stakeholder-specific) and propose one engagement approach.',
-    '3': 'Task 9 and final report section 6: the 3D socio-ecological system of your FST results (3d_ses.png) in which your alternatives are placed.',
-    '4.1': 'Task 9: for each alternative list the stakeholder groups, beneficiaries and environmental attributes it targets (2 to 5 per axis, 3 recommended).',
-    '4.2': 'Task 9: the indicators, open data sources, effect ratings and evidence grades of each alternative and the decision matrix.',
-    '4.3': 'Task 9 and final report section 6: the 3D image with the alternatives, which part of the system each alternative occupies, where the alternatives overlap and which targets have no connection in the FEGS profiles.',
-    '5': 'Task 10 (final report section 6): the AHP criterion weights and CR, how the pairwise judgments were made and resolved, and how the synthetic members changed the weights.',
-    '6': 'Task 10 (final report section 6): the TOPSIS result.',
-    '7': 'Task 10 (final report section 6): the winner of each method and the robustness checks (break-even weights for AHP and TOPSIS, one-level rating test, evidence grades); if the methods disagree, state the result as a condition (A is preferred if ...; otherwise B).',
-    '8': 'Final report (Task 10): the six files for the report.'
+    '2': 'Tasks 2 to 8 (final report sections 2 to 5): the FEGS results; report the failed or warned checks and the priority lost, present the shared-interest tables 6a to 6c (step 2.5), classify the ecosystem attributes (shared, partly shared, concentrated, stakeholder-specific) and propose one engagement approach.',
+    '3': 'Final report section 6: Table 7, Figure 9 and Figure 10 (the 3D socio-ecological system of your FST results) in which your alternatives are placed.',
+    '4.1': 'Section 7 (Task 9): for each alternative list the stakeholder groups, Beneficiary Subclasses I and Ecosystem Attributes it targets.',
+    '4.2': 'Section 7 (Task 9): Table 8. Engineered Alternatives (indicators, data sources, effect ratings and evidence grades of each target).',
+    '4.3': 'Section 7: Figure 11 and Figure 12, which part of the system each alternative occupies, where the alternatives overlap and which priorities of the proposing stakeholder groups each alternative leaves out.',
+    '5': 'Section 8 (Task 10): Tables 9 to 13, the AHP criterion weights and CR, how the pairwise judgments were made and resolved, and how the synthetic members changed the weights.',
+    '6': 'Section 8 (Task 10): Table 14, the TOPSIS result.',
+    '7': 'Section 8 (Task 10): Table 15, the winner of each method and the robustness checks (break-even weights for AHP and TOPSIS, one-level rating test, evidence grades); if the methods disagree, state the result as a condition (A is preferred if ...; otherwise B).',
+    '8': 'Final report (Task 10): the files for the report.'
   };
   function promptFor(step) { return PROMPT[step] || PROMPT[step.split('.')[0]] || ''; }
   function notesText() {
@@ -40,16 +40,11 @@
       if (step === '4.2') {
         S.alts.forEach(function (a, k) {
           L.push('[Alternative ' + (k + 1) + '] ' + a.name.trim() + ' (' + a.code.trim() + '). What is built or changed: ' + a.description.trim());
-          a.inds.forEach(function (i) { L.push('   Indicator (Table 2): targets ' + (i.targets || []).join('; ') + ' | indicator: ' + i.indicator.trim() + ' | open data source: ' + i.source.trim() + ' | effect rating ' + i.rating + ' | evidence grade ' + i.grade); });
+          a.inds.forEach(function (i) { L.push('   Indicator (Table 8): targets ' + (i.targets || []).join('; ') + ' | indicator: ' + i.indicator.trim() + ' | open data source: ' + i.source.trim() + ' | effect rating ' + i.rating + ' | evidence grade ' + i.grade); });
           ['X', 'Y', 'Z'].forEach(function (A) { a[A].forEach(function (t) { L.push('   Rating used for ' + t.target + ': ' + t.rating + (t.nInd ? ' (from ' + t.nInd + ' indicator(s), grade ' + t.grade + ')' : ' (no indicator: rating 0.33, grade J)')); }); });
         });
       }
       if (step === '5.1' && S.ahp && String(S.ahp.resolve || '').trim()) L.push((APP.is520() ? '[My text]' : '[Team text]') + ' How inconsistent judgments were resolved: ' + S.ahp.resolve.trim());
-      if (step === '5.3' && S.ahp && S.ahp.discussion) L.push((APP.is520() ? '[My text]' : '[Team text]') + ' ' + (APP.is520() ? 'Explanation of my strongest judgment: ' : 'Discussion of the widest disagreement: ') + S.ahp.discussion);
-      if (step === '5.4') {
-        var rs = Object.keys(S.ahp.reasons || {}).filter(function (k) { return String(S.ahp.ov[k] || '').trim() && String(S.ahp.reasons[k] || '').trim(); });
-        rs.forEach(function (k) { var p = k.split('_'); L.push((APP.is520() ? '[My text]' : '[Team text]') + ' override of ' + CL[+p[0]] + ' (alternatives ' + (+p[1] + 1) + ' vs ' + (+p[2] + 1) + ') = ' + S.ahp.ov[k] + ': ' + S.ahp.reasons[k]); });
-      }
     }
     S.notes.forEach(function (n) {
       if (n.step !== last) { if (last) extras(last); L.push(''); L.push('--- Stage/step ' + n.step + ': ' + (T.stepNames[n.step] || '') + ' ---'); L.push('Supports: ' + promptFor(n.step)); last = n.step; }
@@ -88,40 +83,16 @@
   };
   APP.notesText = notesText;
 
-  // ------------------------------------------------------------- PNG screenshots
-  function composePng(canvas, title, legend, cb, cube) {
-    var W = canvas.width, H = canvas.height, top = 64, c = document.createElement('canvas'), g;
-    // legend wrapped into lines that fit the width, so that nothing is cut on the right
-    var tmp = document.createElement('canvas').getContext('2d'); tmp.font = '14px Arial';
-    var lines = [[]], x = 14;
-    legend.forEach(function (l) { var w = 34 + tmp.measureText(l[0]).width; if (x + w > W - 14 && lines[lines.length - 1].length) { lines.push([]); x = 14; } lines[lines.length - 1].push([l, x]); x += w + 10; });
-    var foot = 36 + 22 * lines.length + 8;
-    c.width = W; c.height = top + H + foot; g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#212529'; g.font = 'bold 19px Arial'; g.fillText(title, 14, 28);
-    g.font = '13px Arial'; g.fillText('X: stakeholder groups (width = share of the result, rank 1 at 0)   Y: beneficiaries   Z: environmental attributes   (each axis 0 to 1)', 14, 50);
-    g.drawImage(canvas, 0, top);
-    if (cube && cube.project) { g.font = 'bold 15px Arial'; [['X: stakeholder groups', 0.5, -0.1, 1.12], ['Y: beneficiaries', -0.14, 1.06, -0.05], ['Z: environmental attributes', 1.12, -0.1, 0.5]].forEach(function (l) { var q = cube.project(l[1], l[2], l[3]), w = g.measureText(l[0]).width, px = Math.min(Math.max(q[0], w / 2 + 8), W - w / 2 - 8), py = top + Math.min(Math.max(q[1], 16), H - 10); g.fillStyle = '#ffffff'; g.fillRect(px - w / 2 - 4, py - 14, w + 8, 20); g.strokeStyle = '#212529'; g.strokeRect(px - w / 2 - 4, py - 14, w + 8, 20); g.fillStyle = '#212529'; g.fillText(l[0], px - w / 2, py + 1); }); }
-    g.font = '14px Arial';
-    lines.forEach(function (ln, li) { ln.forEach(function (it) { g.fillStyle = it[0][1]; g.fillRect(it[1], top + H + 14 + 22 * li, 14, 14); g.fillStyle = '#212529'; g.fillText(it[0][0], it[1] + 20, top + H + 26 + 22 * li); }); });
-    c.toBlob(cb, 'image/png');
-  }
-  function offscreen(w, h) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-20000px;top:0;width:' + w + 'px;height:' + h + 'px;'; document.body.appendChild(d); return d; }
-  APP.pngSes = function (cb) {
-    var d = offscreen(1100, 760), cube = APP.buildCube(d, APP.getAxes(), function () {}, { plain: true });
-    composePng(cube.canvas, APP.project.projectName + ': 3D socio-ecological system (categories, rank order)', [], function (b) { cube.dispose(); d.remove(); cb(b); }, cube);
-  };
-  APP.pngAlts = function (cb) {
-    var r = APP.evalAlts(), d = offscreen(1100, 760), cube = APP.buildAltCube(d, r, function () {}, { boxesOnly: true });
-    composePng(cube.canvas, APP.project.projectName + ': 3D SES with the alternatives', r.evals.map(function (e, k) { return [e.code + ' (' + e.name + ')', APP.ALT_COLORS[k % 5]]; }), function (b) { cube.dispose(); d.remove(); cb(b); }, cube);
-  };
-
   // ------------------------------------------------------------- step 7
   APP.steps['8'] = {
     show: function (el) {
-      var names = Object.keys(APP.DL_FILES).filter(function (n) { return APP.DL_FILES[n].t10; });
-      el.innerHTML = '<h4>Download for Final Report</h4><p>Files are named <code>' + esc(slug()) + '_...</code>.</p>'  + APP.dlBlock(names) + '<p class="note" id="dl_status"></p>';
-      names.forEach(function (n) { $('dl_' + n).onclick = function () { APP.dlRun(n, function (t) { $('dl_status').textContent = t; }); }; });
+      var F = APP.DL_FILES, order = APP.DL_ORDER || [], names = Object.keys(F).sort(function (x, y) { var a = order.indexOf(x), b = order.indexOf(y); return (a < 0 ? 999 : a) - (b < 0 ? 999 : b); });
+      var mand = names.filter(function (n) { return F[n].group === 'M'; }), opt = names.filter(function (n) { return F[n].group !== 'M'; });
+      function list(ns) { return '<ul class="dllist">' + ns.map(function (n) { return '<li><button type="button" id="dl_' + n + '">Download</button> ' + esc(F[n].label) + '</li>'; }).join('') + '</ul>'; }
+      el.innerHTML = '<h4>Download for Final Report</h4><p>Files are named <code>' + esc(slug()) + '_...</code>. Tables are CSV files, figures are PNG files.</p>' +
+        '<h4>Needed for your final report</h4>' + list(mand) +
+        '<details id="dl_optional_box"><summary><b>OPTIONAL</b> (FST results, robustness, report notes and more)</summary>' + list(opt) + '</details><p class="note" id="dl_status"></p>';
+      names.forEach(function (n) { $('dl_' + n).onclick = function () { APP.dlRun(n, function (t) { var st = $('dl_status'); if (st) st.textContent = t; }); }; });
     },
     checks: function () {
       if (!APP.topsisCtx()) return [{ severity: 'error', msg: 'Stages 4 to 7 are not complete.', fix: 'Complete the earlier stages.' }];

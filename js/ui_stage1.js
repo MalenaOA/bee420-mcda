@@ -28,8 +28,8 @@
       var t1 = APP.res.t1, idx = E.orderDesc(t1.w.length, function (i) { return t1.w[i]; });
       var rows = idx.map(function (i) { return [crit(i).name, t1.w[i], pct(t1.wShare[i]) + '%']; });
       var items = idx.map(function (i) { return { label: crit(i).name, value: t1.wShare[i] }; });
-      el.innerHTML = '<div class="row"><div><h4>Table 2. Weights assigned to each criterion</h4>' + APP.table('tbl_criteria', ['Criterion', 'Weight', '% of the total decision'], rows, [1, 2]) + '</div>' +
-        APP.pieChart('fig2', 'Figure 2. Relative weight of each stakeholder prioritization criterion', items, { radius: 110 }) + '</div>';
+      el.innerHTML = '<div><h4>Table 2. Weights assigned to each criterion</h4>' + APP.table('tbl_criteria', ['Criterion', 'Weight', '% of the total decision'], rows, [1, 2]) + '</div>' +
+        APP.pieChart('fig2', 'Figure 2. Relative weight of each stakeholder prioritization criterion', items, { radius: 110 });
     },
     checks: function () { return stepChecks('2.1'); },
     say: function () {
@@ -52,7 +52,8 @@
       var t1 = APP.res.t1, P = APP.project, idx = E.orderDesc(t1.names.length, function (i) { return t1.R[i]; });
       var rows = idx.map(function (i) { return [t1.rank[i], APP.gdisp(t1.names[i])].concat(P.groups[i].scores.map(function (v) { return v === undefined || v === null ? '' : v; }), [APP.num(t1.R[i])]); });
       var srows = idx.map(function (i) { return { label: APP.gdisp(t1.names[i]), segs: t1.contrib[i] }; });
-      el.innerHTML = '<div class="row"><div><h4>Table A-1. Stakeholder group scores for the decision criteria</h4>' + '<div class="scrollx">' + APP.table('tbl_scores', ['Rank', 'Stakeholder Group'].concat(P.criteria.map(function (c) { return c.short || c.name; }), ['Result']), rows, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) + '</div>' + '</div></div>' +
+      var totRow = ['', 'Total'].concat(P.criteria.map(function () { return ''; }), [APP.num(t1.sumR)]);
+      el.innerHTML = '<div><h4>Table A-1. Stakeholder group scores for the decision criteria</h4>' + '<div class="scrollx">' + APP.table('tbl_scores', ['Rank', 'Stakeholder Group'].concat(P.criteria.map(function (c) { return c.short || c.name; }), ['Result']), rows.concat([totRow]), [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) + '</div>' + '</div>' +
         APP.stackedChart('fig3', 'Figure 3. Relative priority of stakeholders based on their scores for each weighted decision criterion', srows, P.criteria.map(function (c) { return c.short; }), { barW: 560 });
     },
     checks: function () { return stepChecks('2.2'); },
@@ -95,11 +96,11 @@
     show: function (el) {
       var P = APP.project, res = APP.res, t1 = res.t1;
       var all = E.tableB1(P, res.t2, 'sub'), rows = all.slice(0, TOP), cats = E.tableB1(P, res.t2, 'category');
-      var tbl = APP.table('tbl_b1', ['Rank', 'Beneficiary Category', 'Beneficiary Subcategory', 'Result', '% of total'], rows.map(function (r) { return [r.rank, r.category, r.name, APP.num(r.value), pct(r.share)]; }), [0, 3, 4]);
+      var tbl = APP.table('tbl_b1', ['Rank', 'Beneficiary Class', 'Beneficiary Subclass I', 'Result', '% of total'], rows.map(function (r) { return [r.rank, r.category, r.name, APP.num(r.value), pct(r.share)]; }).concat([['', 'Total (all beneficiaries, Table B-1)', '', APP.num(all.reduce(function (a, r) { return a + r.value; }, 0)), '100.000']]), [0, 3, 4]);
       var gorder = E.orderDesc(P.groups.length, function (i) { return t1.R[i]; });
       var bars = all.slice(0, MAXBARS).map(function (r) { return { label: r.name, segs: gorder.map(function (gi) { return (res.t2.G[gi] || {})[r.name] || 0; }) }; });
       el.innerHTML = '<div><h4>Table 4. Top ' + Math.min(TOP, all.length) + ' prioritized beneficiary groups</h4>' + tbl + '</div>' +
-        APP.stackedChart('fig5', 'Figure 5. Relative priority of beneficiaries potentially affected by your decision, determined by the beneficiary roles of each stakeholder group', bars, gorder.map(function (gi) { return APP.gdisp(P.groups[gi].name); }), { barW: 520 }) + capNote(MAXBARS, all.length, 'beneficiary subcategories') +
+        APP.stackedChart('fig5', 'Figure 5. Relative priority of beneficiaries determined by each stakeholder group', bars, gorder.map(function (gi) { return APP.gdisp(P.groups[gi].name); }), { barW: 520 }) + capNote(MAXBARS, all.length, 'beneficiary subcategories') +
         APP.pieChart('fig6', 'Figure 6. Relative prioritization of beneficiaries by their broader classification', cats.map(function (r) { return { label: r.name, value: r.value }; }), { radius: 120 });
     },
     checks: function () { return stepChecks('2.3'); },
@@ -117,7 +118,7 @@
     show: function (el) {
       var P = APP.project, res = APP.res;
       var all = E.tableB2(P, res.t3, 'sub'), rows = all.slice(0, TOP), cats = E.tableB2(P, res.t3, 'category');
-      var tbl = APP.table('tbl_b2', ['Rank', 'Environmental Attribute Category', 'Environmental Attribute Subcategory', 'Result', '% of total'], rows.map(function (r) { return [r.rank, r.category, r.name, APP.num(r.value), pct(r.share)]; }), [0, 3, 4]);
+      var tbl = APP.table('tbl_b2', ['Rank', 'Ecological End-Product', 'Ecosystem Attribute', 'Result', '% of total'], rows.map(function (r) { return [r.rank, r.category, r.name, APP.num(r.value), pct(r.share)]; }), [0, 3, 4]);
       var f7 = E.fig7(P, res.t2, res.t3), bcats = [];
       P.benList.forEach(function (b) { var c = P.benCat[b]; if (res.t2.B[b] > 0 && bcats.indexOf(c) < 0) bcats.push(c); });
       var segRows = all.slice(0, MAXBARS).map(function (r) { return { label: r.name, segs: bcats.map(function (c) { return (f7[r.name] || {})[c] || 0; }) }; });
@@ -148,7 +149,7 @@
 
   // ---------------------------------------------------------------- 2.5 (no figures: Table 6, its summary and the class table)
   var CLASSES = [
-    ['Stakeholder-specific', 'One stakeholder group holds at least 50% of the row.', [60, 20, 10, 5, 5]],
+    ['Stakeholder-specific', 'One stakeholder group holds at least 50% of the interest.', [60, 20, 10, 5, 5]],
     ['Concentrated (2 stakeholder groups)', 'No stakeholder group holds 50%, but the two largest together hold at least 70%.', [40, 35, 10, 10, 5]],
     ['Shared', 'None of the above and the effective number of stakeholder groups n_eff is at least 3.', [25, 25, 20, 15, 10, 5]],
     ['Partly shared', 'None of the above and n_eff is below 3.', [49.5, 20, 20, 10.5]]
@@ -170,17 +171,17 @@
   APP.steps['2.5'] = {
     show: function (el) {
       var d = sharedData(), P = d.P, res = d.res, t1 = res.t1, c3 = d.c3, order = E.orderDesc(c3.groups.length, function (i) { return t1.R[i]; });
-      var head = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Environmental Attributes</th><th colspan="' + order.length + '" style="text-align:center">Stakeholders</th><th rowspan="2" class="rot tot"><span>Total</span></th></tr><tr>' +
+      var head = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Ecosystem Attribute</th><th colspan="' + order.length + '" style="text-align:center">Stakeholder Groups</th><th rowspan="2" class="rot tot"><span>Total</span></th></tr><tr>' +
         order.map(function (gi) { return '<th class="rot"><span>' + esc(APP.gdisp(c3.groups[gi])) + '</span></th>'; }).join('') + '</tr>';
       var body = d.top.map(function (a, k) {
-        return '<tr><td class="num">' + (k + 1) + '</td><td>' + esc(a) + '</td>' + order.map(function (gi) { var v = c3.cell[a][gi]; return '<td class="num ' + shade(v) + '">' + v.toFixed(2) + '</td>'; }).join('') + '<td class="num tot">' + c3.total[a].toFixed(2) + '</td></tr>';
+        return '<tr><td class="num">' + (k + 1) + '</td><td>' + esc(a) + '</td>' + order.map(function (gi) { var v = c3.cell[a][gi]; return '<td class="num ' + shade(v) + '">' + v.toFixed(3) + '</td>'; }).join('') + '<td class="num tot">' + c3.total[a].toFixed(3) + '</td></tr>';
       }).join('');
       var legend = '<table class="legend6"><tr><th>Result</th><td class="sh4">&gt;2.00</td><td class="sh3">1.0 to 1.999</td><td class="sh2">0.5 to 0.999</td><td class="sh1">0.1 to 0.499</td><td>&lt;0.099</td></tr></table>';
-      var rows = APP.sharedRows(), cnt = {};
+      var rows = APP.sharedRows(), cnt = Object.create(null);
       CLASSES.forEach(function (c) { cnt[c[0]] = 0; });
       rows.forEach(function (r) { cnt[r.cls] = (cnt[r.cls] || 0) + 1; });
-      var t2 = APP.table('tbl_class', ['Rank', 'Environmental Attribute', 'Total', 'Stakeholder groups with interest (> 0)', 'n_eff', 'Class', 'Top stakeholder group', 'Top share'],
-        rows.map(function (r) { return [r.rank, r.name, APP.num(r.total), r.nInterest, APP.num(r.neff, 1), r.cls, APP.gdisp(r.topGroup), pct(r.topShare, 0) + '%']; }), [0, 2, 3, 4, 7]);
+      var t2 = APP.table('tbl_class', ['Rank', 'Ecosystem Attribute', 'Total', 'Number of stakeholder groups with interest', 'n_eff', 'Class', 'Top stakeholder group', 'Top share'],
+        rows.map(function (r) { return [r.rank, r.name, APP.num(r.total), r.nInterest, APP.num(r.neff), r.cls, APP.gdisp(r.topGroup), pct(r.topShare) + '%']; }), [0, 2, 3, 4, 7]);
       var ex = CLASSES.map(function (c) {
         var si = E.sharedInterest(c[2], c[2].map(function (x, i) { return 'Group ' + (i + 1); }));
         var good = si.cls === c[0];
@@ -188,13 +189,12 @@
       });
       var t3 = APP.table('tbl_class_rules', ['Class', 'Definition', 'Environmental attributes of your top ' + d.top.length], ex, [2]);
       var bens = E.tableB1(P, res.t2, 'sub').slice(0, TOP).map(function (r) { return r.name; });
-      var head3 = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Environmental Attributes</th><th colspan="' + bens.length + '" style="text-align:center">Beneficiaries</th></tr><tr>' + bens.map(function (b) { return '<th class="rot"><span>' + esc(b) + '</span></th>'; }).join('') + '</tr>';
-      var body3 = d.top.map(function (a, k) { return '<tr><td class="num">' + (k + 1) + '</td><td>' + esc(a) + '</td>' + bens.map(function (b) { var v = (res.t3.C[b] || {})[a] || 0; return '<td class="num ' + shade(v) + '">' + v.toFixed(2) + '</td>'; }).join('') + '</tr>'; }).join('');
-      var t6d = '<h4>Table 6d. Contribution of each of the top ' + bens.length + ' beneficiaries to each of the top ' + d.top.length + ' environmental attributes (shading as in Table 6)</h4><div class="scrollx"><table id="tbl_interests_ben" class="t6"><thead>' + head3 + '</thead><tbody>' + body3 + '</tbody></table></div>';
-      el.innerHTML = '<h4 id="head_2_5">Table 6. Results of stakeholder interests for each of the top ' + d.top.length + ' environmental attributes (largest result: ' + esc(d.top[0]) + ')</h4>' + legend + '<div class="scrollx">' +
+      var head3 = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Ecosystem Attribute</th><th colspan="' + bens.length + '" style="text-align:center">Beneficiaries</th></tr><tr>' + bens.map(function (b) { return '<th class="rot"><span>' + esc(b) + '</span></th>'; }).join('') + '</tr>';
+      var body3 = d.top.map(function (a, k) { return '<tr><td class="num">' + (k + 1) + '</td><td>' + esc(a) + '</td>' + bens.map(function (b) { var v = (res.t3.C[b] || {})[a] || 0; return '<td class="num ' + shade(v) + '">' + v.toFixed(3) + '</td>'; }).join('') + '</tr>'; }).join('');
+      var t6d = '<h4>Table 6c. Contribution of each top beneficiary to each top ecosystem attribute</h4><div class="scrollx"><table id="tbl_interests_ben" class="t6"><thead>' + head3 + '</thead><tbody>' + body3 + '</tbody></table></div>';
+      el.innerHTML = '<h4 id="head_2_5">Table 6a. Results of stakeholder interests for each of the top ' + d.top.length + ' ecosystem attributes</h4>' + legend + '<div class="scrollx">' +
         '<table id="tbl_interests" class="t6"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-        '<h4>Table 6b. Stakeholder groups with an interest, effective number of stakeholder groups (n_eff) and class of each environmental attribute</h4><div class="scrollx">' + t2 + '</div>' +
-        '<h4>Table 6c. Classes of shared interest and how many of your top ' + d.top.length + ' environmental attributes fall in each</h4><div class="scrollx">' + t3 + '</div>' + t6d;
+        '<h4>Table 6b. Classification of ecosystem attributes based on effective stakeholder interest</h4><div class="scrollx">' + t2 + '</div>' + t6d;
     },
     checks: function () { return stepChecks('2.5'); },
     say: function () {

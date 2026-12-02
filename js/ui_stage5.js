@@ -2,92 +2,41 @@
 (function () {
   'use strict';
   var APP = window.APP, S = APP.state, T = window.TEXTS, E = window.ENGINE, esc = APP.esc, $ = APP.$, fill = APP.fill, pct = APP.pct;
-  var CL = E.CRITERIA4.slice(), AX = ['X', 'Y', 'Z'];
-  S.top = { weights: 'ahp', outside: null, custom: false };
-  function f4(x) { return Number(x).toFixed(4); }
+  var CL = E.CRITERIA4.slice(), AX = ['X', 'Y', 'Z'], AXNAME = { X: 'Stakeholder group', Y: 'Beneficiary Subclass I', Z: 'Ecosystem Attribute' };
+  function f4(x) { return Number(x).toFixed(3); }   // v7: three decimals everywhere
   function wtxt(w) { return w.map(f4).join(' / '); }
-  function cnt(n, m) { var t = n + m; return n + ' synthetic member' + (n === 1 ? '' : 's') + ' of targeted stakeholder groups + ' + m + ' outside member' + (m === 1 ? '' : 's') + ' (synthetic) = ' + t + ' synthetic member' + (t === 1 ? '' : 's') + ' in total'; }
 
+  // v7: the weights are always the AHP weights of all members (step 5.2); there is no second set of synthetic members
   function topCtx() {
     var A = APP.ahp, r = A.ctx();
     if (!r) return null;
-    var c = A.carried(r), og = A.outsideGroups(r), P = APP.project, n = S.ahp.nOutside;
-    var others = og.cand.filter(function (i) { return og.sel.indexOf(i) < 0; });
-    var cur = S.top.outside;
-    var valid = S.top.custom && cur && cur.length && cur.every(function (i) { return og.cand.indexOf(i) >= 0; }) && cur.filter(function (x, k) { return cur.indexOf(x) === k; }).length === cur.length;
-    if (!valid) {
-      var sh = E.shuffle(others, E.mulberry32(S.seed + 1)).slice(0, n);
-      og.sel.forEach(function (i) { if (sh.length < n && sh.indexOf(i) < 0) sh.push(i); });
-      S.top.outside = sh; S.top.custom = false;
-    }
-    var syn = A.synthetic(r, S.top.outside), hj = A.allSets(r).humansJ;
-    var js = hj.concat(syn.map(function (m) { return m.judgments; }));
-    var nres = A.groupResult(js);
-    var useNew = S.top.weights === 'new';
-    return { r: r, ahpW: c.res.w, ahpCR: c.res.cr, newRes: nres, newSyn: syn, cand: og.cand, ahpSel: og.sel, w: useNew ? nres.w : c.res.w, cr: useNew ? nres.cr : c.res.cr,
-             source: useNew ? 'weights of a group judgment with other outside synthetic members' : 'AHP weights carried forward from Stage 5' };
+    var c = A.carried(r);
+    return { r: r, ahpW: c.res.w, ahpCR: c.res.cr, w: c.res.w, cr: c.res.cr, source: 'the criterion weights of step 5.2, all members' };
   }
   APP.topsisCtx = topCtx;
   APP.topsisResult = function () { var c = topCtx(); return c ? E.topsis(c.r.matrix, c.w) : null; };
 
-  // ------------------------------------------------------------- 5.1
-  function wbox(c) {
-    return '<h4>Weights</h4>' + APP.table('tbl_topsis_weights', ['Set'].concat(CL, ['CR']), [['AHP weights carried forward'].concat(c.ahpW.map(f4), [f4(c.ahpCR)]), ['New set (other outside synthetic members)'].concat(c.newRes.w.map(f4), [f4(c.newRes.cr)])], [1, 2, 3, 4, 5]) +
-      '<p id="used_weights"><b>Used for TOPSIS:</b> ' + (S.top.weights === 'new' ? 'the new set' : 'the AHP weights') + ' (' + wtxt(c.w) + ', CR ' + f4(c.cr) + ').</p>';
-  }
+  // ------------------------------------------------------------- 6.1 (TOPSIS)
+  function darken(el, id, n) { var t = el.querySelector('#' + id); if (!t) return; var rows = t.querySelectorAll('tbody tr'); for (var i = Math.max(0, rows.length - n); i < rows.length; i++) rows[i].className = 'darkrow'; }
+  APP.table14 = function () { var c = topCtx(), t = E.topsis(c.r.matrix, c.w), ev = c.r.evals, order = E.orderDesc(t.C.length, function (i) { return t.C[i]; }); return { head: ['Alternative', 'S+ (distance to ideal)', 'S- (distance to anti-ideal)', 'Closeness C', 'Rank'], rows: order.map(function (i) { return [ev[i].code, f4(t.sp[i]), f4(t.sm[i]), f4(t.C[i]), t.rank[i]]; }) }; };
   APP.steps['6.1'] = {
-    show: function (el) {
-      var c = topCtx();
-      if (!c) { el.innerHTML = '<p>Complete Stages 4 and 5 first.</p>'; return; }
-      var P = APP.project, n = S.top.outside.length;
-      var h = '<div class="to-left" id="form_51"><p><b>Weights for TOPSIS:</b> <label style="display:inline;font-weight:normal"><input type="radio" name="tw" id="topsis_w_ahp"' + (S.top.weights === 'ahp' ? ' checked' : '') + '> AHP weights (default)</label> &nbsp; ' +
-        '<label style="display:inline;font-weight:normal"><input type="radio" name="tw" id="topsis_w_new"' + (S.top.weights === 'new' ? ' checked' : '') + '> new set from re-generated synthetic members</label></p>' +
-        '<p id="top_counts" class="note">New set: ' + esc(cnt(E.topTargetedGroups(c.r.evals, c.r.ax).length, n)) + '. Outside members are stakeholder groups that no alternative targets and that have a stake. Stakeholder groups already used as outside members in step 5.2 (or chosen above) are not listed in the menus, so that the new set really uses other voices.</p><div class="row">';
-      S.top.outside.forEach(function (cur, k) {
-        var opts = c.cand.filter(function (i) { return i === cur || (S.top.outside.indexOf(i) < 0 && c.ahpSel.indexOf(i) < 0); });
-        h += '<div><label for="top_out_' + (k + 1) + '">Outside member ' + (k + 1) + ' (for the new set)</label><select id="top_out_' + (k + 1) + '">' + opts.map(function (i) { return '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + esc(P.groups[i].name) + '</option>'; }).join('') + '</select></div>';
-      });
-      h += '</div></div><div id="tw_box">' + wbox(c) + '</div>';
-      el.innerHTML = h;
-      ['topsis_w_ahp', 'topsis_w_new'].forEach(function (id) { $(id).onchange = function () { S.top.weights = id === 'topsis_w_ahp' ? 'ahp' : 'new'; APP.invalidateFrom('6.1'); APP.rerenderShow(); }; });
-      S.top.outside.forEach(function (_, q) {
-        $('top_out_' + (q + 1)).onchange = function () {
-          S.top.outside = S.top.outside.map(function (__, j) { return parseInt($('top_out_' + (j + 1)).value, 10); }); S.top.custom = true; APP.invalidateFrom('6.1'); APP.rerenderShow();
-        };
-      });
-    },
-    checks: function () {
-      var c = topCtx(); if (!c) return [{ severity: 'error', msg: 'The AHP is not complete. Go back to Stage 5.', fix: 'Complete steps 5.1 to 5.4.' }];
-      var out = [], s = c.w.reduce(function (a, b) { return a + b; }, 0);
-      if (Math.abs(s - 1) < 1e-9) out.push({ severity: 'ok', msg: 'The weights sum to 1 (' + s.toFixed(6) + ').' }); else out.push({ severity: 'error', msg: 'The weights sum to ' + s.toFixed(6) + ', not 1.', fix: 'Go back to Stage 5.' });
-      if (S.top.weights === 'new') {
-        if (c.newRes.cr >= 0.1) out.push({ severity: 'warn', msg: 'The new set has CR = ' + c.newRes.cr.toFixed(4) + ', not below 0.10.', fix: 'Choose other outside stakeholder groups or use the AHP weights.' });
-        else out.push({ severity: 'ok', msg: 'The new set is consistent (CR = ' + c.newRes.cr.toFixed(4) + ').' });
-      }
-      return out;
-    },
-    say: function () { var c = topCtx(); return [fill(T.say['6.1'], { w: wtxt(c.w), source: c.source })]; }
-  };
-
-  // ------------------------------------------------------------- 5.2
-  APP.steps['6.2'] = {
     show: function (el) {
       var c = topCtx(); if (!c) { el.innerHTML = '<p>Complete Stages 4 and 5 first.</p>'; return; }
       var M = c.r.matrix, t = E.topsis(M, c.w), codes = c.r.evals.map(function (e) { return e.code; });
       function mat(id, title, rows, extra) { return '<h4>' + title + '</h4>' + APP.table(id, ['Alternative'].concat(CL), rows.map(function (r, i) { return [codes[i]].concat(r.map(f4)); }).concat(extra || []), [1, 2, 3, 4]); }
-      var h = mat('tbl_topsis_matrix', 'Step 1. Decision matrix', M) +
+      var h = '<p>Criterion weights used (Table 10, all members): <b id="used_weights">' + esc(wtxt(c.w)) + '</b> (' + esc(CL.join(' / ')) + ').</p>' + mat('tbl_topsis_matrix', 'Step 1. Decision matrix', M) +
         '<h4>Step 2. Vector normalization r = x / sqrt(sum of squares)</h4>' + APP.table('tbl_topsis_norm', ['Alternative'].concat(CL), t.R.map(function (r, i) { return [codes[i]].concat(r.map(f4)); }).concat([['Column norm'].concat(t.norms.map(f4))]), [1, 2, 3, 4]) +
         mat('tbl_topsis_weighted', 'Step 3. Weighted values v = weight x r, ideal A+ (max) and anti-ideal A- (min)', t.V, [['Ideal A+'].concat(t.ideal.map(f4)), ['Anti-ideal A-'].concat(t.anti.map(f4))]) +
-        '<h4>Step 4. Distances, closeness C = S- / (S+ + S-) and rank</h4>' + APP.table('tbl_topsis_result', ['Alternative', 'S+ (to ideal)', 'S- (to anti-ideal)', 'Closeness C', 'Rank'], codes.map(function (cd, i) { return [cd, f4(t.sp[i]), f4(t.sm[i]), f4(t.C[i]), t.rank[i]]; }), [1, 2, 3, 4]);
+        '<h4>Table 14. Alternatives Rank by TOPSIS</h4><p class="note">Distances S+ and S-, closeness C = S- / (S+ + S-) and rank.</p>' + APP.table('tbl_topsis_result', APP.table14().head, APP.table14().rows, [1, 2, 3, 4]);
       var st = E.topsisStability(M, c.w);
       h += '<h4>Rank stability: criterion removed in turn</h4>' + APP.table('tbl_topsis_stability', ['Criterion removed'].concat(codes.map(function (x) { return 'Rank ' + x; })).concat(['Ranking unchanged']),
         st.removal.map(function (r) { return [CL[r.removed]].concat(r.rank, [r.sameRanking ? 'yes' : 'NO']); }));
-      el.innerHTML = h;
+      el.innerHTML = h; darken(el, 'tbl_topsis_norm', 1); darken(el, 'tbl_topsis_weighted', 2);
     },
     checks: function () {
       var c = topCtx(); if (!c) return [{ severity: 'error', msg: 'The AHP is not complete.', fix: 'Complete Stage 5.' }];
       var t = E.topsis(c.r.matrix, c.w), out = [];
-      out.push(Math.abs(t.checks.weightsSum - 1) < 1e-9 ? { severity: 'ok', msg: 'Weights sum to 1.' } : { severity: 'error', msg: 'Weights do not sum to 1.', fix: 'Go back to step 6.1.' });
+      out.push(Math.abs(t.checks.weightsSum - 1) < 1e-9 ? { severity: 'ok', msg: 'Weights sum to 1.' } : { severity: 'error', msg: 'Weights do not sum to 1.', fix: 'Go back to step 5.2.' });
       out.push(t.checks.minNorm > 0 ? { severity: 'ok', msg: 'Every column norm is above 0 (smallest ' + f4(t.checks.minNorm) + ').' } : { severity: 'error', msg: 'A criterion has a column norm of 0: all alternatives score 0 on it.', fix: 'Go back to Stage 4 and revise the ratings so that every criterion has a value above 0.' });
       out.push(t.checks.cInRange ? { severity: 'ok', msg: 'All closeness values are between 0 and 1.' } : { severity: 'error', msg: 'A closeness value is outside 0 to 1.', fix: 'Check the decision matrix.' });
       var st = E.topsisStability(c.r.matrix, c.w), ch = st.removal.filter(function (r) { return !r.sameRanking; }).map(function (r) { return CL[r.removed]; });
@@ -96,9 +45,9 @@
     },
     say: function () {
       var c = topCtx(), t = E.topsis(c.r.matrix, c.w), codes = c.r.evals, order = E.orderDesc(t.C.length, function (i) { return t.C[i]; }), last = order[order.length - 1];
-      var o = [fill(T.say['6.2a'], { a: codes[order[0]].name + ' (' + codes[order[0]].code + ')', c: f4(t.C[order[0]]), b: codes[order[1]].code, c2: f4(t.C[order[1]]), w: codes[last].code, d: f4(t.C[last]) })];
+      var o = [fill(T.say['6.1'], { w: wtxt(c.w), source: c.source }), fill(T.say['6.1a'], { a: codes[order[0]].name + ' (' + codes[order[0]].code + ')', c: f4(t.C[order[0]]), b: codes[order[1]].code, c2: f4(t.C[order[1]]), w: codes[last].code, d: f4(t.C[last]) })];
       var st = E.topsisStability(c.r.matrix, c.w), ch = st.removal.filter(function (r) { return !r.sameRanking; }).map(function (r) { return CL[r.removed]; });
-      o.push(ch.length ? fill(T.say['6.2b_diff'], { list: ch.join(' or ') }) : T.say['6.2b_same']);
+      o.push(ch.length ? fill(T.say['6.1b_diff'], { list: ch.join(' or ') }) : T.say['6.1b_same']);
       return o;
     }
   };
@@ -135,7 +84,7 @@
     out.methodsAgree = W === TW;
     out.targets = [];
     [W, R].forEach(function (a) { AX.forEach(function (A) { ev[a].idx[A].forEach(function (i, j) {
-      var t = S.alts[a][A][j]; out.targets.push([ev[a].code, A, ax[A][i].name, t.rating, t.nInd ? t.grade : 'J (no indicator)']);
+      var t = S.alts[a][A][j]; out.targets.push([ev[a].code, AXNAME[A], ax[A][i].name, t.rating, t.nInd ? t.grade : 'J (no indicator)']);
     }); }); });
     var baseTop = TW, changes = [], tested = 0, mostS = null, altsE = r.alts;
     ev.forEach(function (e, a) {
@@ -149,7 +98,7 @@
             var M2 = M.map(function (row) { return row.slice(); }); M2[a] = [ev2.criteria.X, ev2.criteria.Y, ev2.criteria.Z, ev2.criteria.L];
             var s2 = E.ahpSynthesis(M2, k.wAhp, k.ov.o), t2 = E.topsis(M2, k.c.w);
             var gap = s2.global[W] - s2.global[R], tw = t2.rank.indexOf(1);
-            var rec = { alt: e.code, axis: A, target: ax[A][e.idx[A][j]].name, from: t.rating, to: LEVELS[nl], ahpWinner: ev[s2.best].code, topWinner: ev[tw].code, gap: gap, ahpChanged: s2.best !== W, topChanged: tw !== baseTop };
+            var rec = { alt: e.code, axis: AXNAME[A], target: ax[A][e.idx[A][j]].name, from: t.rating, to: LEVELS[nl], ahpWinner: ev[s2.best].code, topWinner: ev[tw].code, gap: gap, ahpChanged: s2.best !== W, topChanged: tw !== baseTop };
             tested++; if (rec.ahpChanged || rec.topChanged) changes.push(rec);
             if (!mostS || rec.gap < mostS.gap) mostS = rec;
           });
@@ -193,10 +142,10 @@
   function flip(d) { return d === 'below' ? 'above' : 'below'; }
   function robustHtml() {
     var o = robustness(), k0 = comparison(), lab = APP.is520() ? T.required520 : T.optional420;
-    var h = '<section id="sec_robust"><h4>Robustness of the result</h4>';
+    var h = '<section id="sec_robust"><h4>Robustness of the result (optional download)</h4>';
     if (!o.methodsAgree) h += '<p id="robust_disagree"><b>' + esc(fill(T.say['G1_disagree'], { a: o.codeW, b: o.codeTW })) + '</b></p>';
     h += '<h4>(a) Targets, effect ratings and evidence grades of the AHP-preferred alternative (' + esc(o.codeW) + ') and the runner-up (' + esc(o.codeR) + ')</h4>' + APP.table('tbl_robust_targets', ['Alternative', 'Axis', 'Target', 'Effect rating', 'Evidence grade'], o.targets, [3]);
-    h += '<h4>(b) One-level rating test (one rating at a time, moved one level up or down; levels 1, 0.67, 0.33, 0.11)</h4><p id="robust_rating_summary">' + o.tested + ' single rating changes tested (one rating moved one level at a time). The AHP winner changes in ' + o.nA + ' and the TOPSIS winner changes in ' + o.nT + '. Most sensitive rating (smallest AHP gap between ' + esc(o.codeW) + ' and ' + esc(o.codeR) + '): ' + esc(o.most ? o.most.alt + ', ' + o.most.axis + ' target ' + o.most.target + ', rating ' + o.most.from + ' to ' + o.most.to + ' (AHP gap ' + f4(o.most.gap) + ')' : 'none') + '.</p>';
+    h += '<h4>(b) One-level rating test (one rating at a time, moved one level up or down; levels 1, 0.67, 0.33, 0.11)</h4><p id="robust_rating_summary">' + o.tested + ' single rating changes tested (one rating moved one level at a time). The AHP winner changes in ' + o.nA + ' and the TOPSIS winner changes in ' + o.nT + '. Most sensitive rating (smallest AHP gap between ' + esc(o.codeW) + ' and ' + esc(o.codeR) + '): ' + esc(o.most ? o.most.alt + ', ' + o.most.axis + ' ' + o.most.target + ', rating ' + o.most.from + ' to ' + o.most.to + ' (AHP gap ' + f4(o.most.gap) + ')' : 'none') + '.</p>';
     if (o.changes.length) h += APP.table('tbl_robust_rating', ['Alternative', 'Axis', 'Target', 'From', 'To', 'AHP winner', 'TOPSIS winner'], o.changes.slice(0, 15).map(function (c) { return [c.alt, c.axis, c.target, c.from, c.to, c.ahpWinner, c.topWinner]; }), [3, 4]);
     function beCell(v) { return inRange(v.star) ? f4(v.star) + ' (' + v.dir + ' this weight)' : 'never'; }
     function beRows(list, nowW, win) { return [['Weight now', f4(nowW[0]), f4(nowW[1]), f4(nowW[2]), f4(nowW[3])]].concat(list.map(function (r) { return [r.code].concat(r.vals.map(beCell)); })); }
@@ -215,26 +164,26 @@
     return parts.join(' ');
   }
   function ratingsText(o) {
-    var rs = o.changes.slice(0, 3).map(function (c) { return c.alt + ', ' + c.axis + ' target ' + c.target + ', ' + c.from + ' to ' + c.to + ' (AHP winner ' + c.ahpWinner + ', TOPSIS winner ' + c.topWinner + ')'; });
+    var rs = o.changes.slice(0, 3).map(function (c) { return c.alt + ', ' + c.axis + ' ' + c.target + ', ' + c.from + ' to ' + c.to + ' (AHP winner ' + c.ahpWinner + ', TOPSIS winner ' + c.topWinner + ')'; });
     return rs.length ? ' Ratings that change a winner: ' + rs.join('; ') + '.' : '';
   }
   APP.robustStatements = function () {
     var rb = robustness(), pre = APP.is520() ? '[Required for BEE 520] ' : '', o = [];
     var tw = rb.targets.filter(function (t) { return t[0] === rb.codeW; }), nd = tw.filter(function (t) { return t[4] === 'A' || t[4] === 'E'; }).length;
     o.push(pre + fill(T.say['G1a'], { a: rb.codeW, b: rb.codeR, nd: nd, nTot: tw.length }));
-    var desc = rb.most ? rb.most.alt + ', ' + rb.most.axis + ' target ' + rb.most.target + ', rating ' + rb.most.from + ' to ' + rb.most.to : 'none';
+    var desc = rb.most ? rb.most.alt + ', ' + rb.most.axis + ' ' + rb.most.target + ', rating ' + rb.most.from + ' to ' + rb.most.to : 'none';
     o.push(pre + fill(rb.nA + rb.nT > 0 ? T.say['G1b'] : T.say['G1b_none'], { nA: rb.nA, nTotal: rb.tested, nT: rb.nT, desc: desc }));
     o.push(pre + (rb.nearest ? fill(T.say['G1c_ahp'], { who: rb.nearest.who, a: rb.codeW, crit: rb.nearest.crit, wstar: f4(rb.nearest.star), w: f4(rb.nearest.now), dir: rb.nearest.dir }) : fill(T.say['G1c_ahp_none'], { a: rb.codeW })));
     o.push(pre + (rb.nearestT ? fill(T.say['G1c_top'], { who: rb.nearestT.whoT, a: rb.codeTW, crit: rb.nearestT.crit, wstar: f4(rb.nearestT.tstar), w: f4(rb.nearestT.nowT), dir: rb.nearestT.tdir }) : fill(T.say['G1c_top_none'], { a: rb.codeTW })));
     return o;
   };
 
+  APP.table15 = function () { var k = comparison(), ev = k.ev; return { head: ['Code', 'Alternative', 'AHP priority', 'AHP rank', 'TOPSIS closeness C', 'TOPSIS rank'], rows: ev.map(function (e, i) { return [e.code, e.name, f4(k.ahp.global[i]), k.ahp.rank[i], f4(k.top.C[i]), k.top.rank[i]]; }) }; };
   APP.steps['7'] = {
     show: function (el) {
       var k = comparison(), ev = k.ev, og = APP.ahp.outsideGroups(k.c.r), A = APP.ahp;
-      var rows = ev.map(function (e, i) { return [e.code, e.name, f4(k.ahp.global[i]), k.ahp.rank[i], f4(k.top.C[i]), k.top.rank[i]]; });
-      var add = Math.min(2, og.remaining);
-      el.innerHTML = '<h4>Final comparison</h4>' + APP.table('tbl_comparison', ['Code', 'Alternative', 'AHP priority', 'AHP rank', 'TOPSIS closeness C', 'TOPSIS rank'], rows, [2, 3, 4, 5]) +
+      var rows = APP.table15().rows;
+      el.innerHTML = '<h4>Table 15. AHP and TOPSIS Comparison</h4>' + APP.table('tbl_comparison', APP.table15().head, rows, [2, 3, 4, 5]) +
         (T.methodTable ? '<h4>Which question does each method answer?</h4><div class="scrollx">' + APP.table('tbl_howto', T.methodTable.head, T.methodTable.rows) + '</div>' : '') +
         robustHtml();
     },

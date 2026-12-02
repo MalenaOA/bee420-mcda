@@ -33,9 +33,9 @@ header.top h1 { font-size: 18pt; margin: 0 0 8px 0; line-height: 1.25; }
 #gate_msg { font-size: 12pt; color: #ced4da; }
 
 main { padding: 10px 14px 60px 14px; max-width: none; }
-.cols { display: grid; grid-template-columns: minmax(260px, 21%) minmax(0, 1fr) minmax(260px, 22%); gap: 12px; align-items: start; }
+.cols { display: grid; grid-template-columns: minmax(260px, 21%) minmax(0, 1fr) minmax(300px, 29%); gap: 12px; align-items: start; }
 .col { min-width: 0; }
-.cols.noleft { grid-template-columns: minmax(0, 1fr) minmax(260px, 28%); } .cols.noleft #col_left { display: none; }
+.cols.noleft { grid-template-columns: minmax(0, 1fr) minmax(300px, 35%); } .cols.noleft #col_left { display: none; }
 @media (max-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr); } #col_left { order: 1; } .cols.noleft { grid-template-columns: minmax(0, 1fr); } #col_centre { order: 2; } #col_right { order: 3; } #progress { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 560px) { #progress { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 h2 { font-size: 16pt; border-bottom: var(--bw) solid var(--orange); padding-bottom: 4px; color: var(--orange); margin: 6px 0 8px 0; }
@@ -172,3 +172,26 @@ table.legend6 { margin: 4px 0 6px 0; } table.legend6 td { text-align: center; mi
 #col_right th, #col_right td { overflow-wrap: anywhere; word-break: break-word; }
 #sec_how, .fbbox { overflow-wrap: anywhere; }
 #show_body th, #show_body td { overflow-wrap: break-word; }
+
+/* ---- v7 */
+.subbox { border: 1px solid var(--black); padding: 4px 8px; margin: 8px 0; background: #fff; }
+.subbox > h4 { margin: 2px 0 6px 0; font-size: 12pt; letter-spacing: 1px; color: var(--purple); }
+.nescs { font-style: italic; }
+tr.hl td { background: rgba(255, 181, 0, 0.35); }
+.msel details { border: 1px solid #6c757d; background: #fff; max-width: 700px; }
+.msel summary { cursor: pointer; padding: 4px; }
+.mslist { max-height: 260px; overflow: auto; padding: 4px; border-top: 1px solid #ced4da; }
+.msopt { font-weight: normal; margin: 2px 0; }
+button.tri { border: 0; background: transparent; color: var(--blue); padding: 0 4px; font-size: 14pt; cursor: pointer; }
+.tri0 { display: inline-block; width: 1.4em; }
+#t7_box tr.lv0 td { font-weight: bold; }
+#show_body table { width: 100%; }
+#show_body .chart svg, #show_body .chart svg[width] { width: 100%; height: auto; }
+#show_body .row { display: block; }
+.legend3d { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12pt; margin: 4px 0; }
+.legend3d .sw { display: inline-block; width: 12px; height: 12px; margin-right: 4px; }
+/* v7 Dev B: darker rows of the TOPSIS tables (column norm, ideal, anti-ideal) */
+tr.darkrow td { background: #AFC4D1; color: #000; font-weight: bold; }
+details#dl_optional_box { border: 1px solid #6c757d; padding: 4px 8px; background: #fff; margin: 8px 0; }
+details#dl_optional_box summary { cursor: pointer; }
+#member_box, #syn_box { overflow-x: auto; max-width: 100%; }

@@ -55,6 +55,8 @@
   }
   function isObj(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }
   function fmt(n, d) { return (Math.round(n * Math.pow(10, d === undefined ? 1 : d)) / Math.pow(10, d === undefined ? 1 : d)).toString(); }
+  function clipTxt(t, max) { t = String(t == null ? '' : t); t = t.replace(/\S{81,}/g, function (m) { return m.slice(0, 77) + '\u2026'; }); return t.length > max ? t.slice(0, max - 1) + '\u2026' : t; }
+  function clipCheck(c) { c.msg = clipTxt(c.msg, 600); c.fix = clipTxt(c.fix, 600); if (Array.isArray(c.items)) c.items = c.items.map(function (x) { return typeof x === 'string' ? clipTxt(x, 160) : x; }); return c; }
   function list(a, max) {
     max = max || 6;
     a = a.map(function (x) { x = String(x); return x.length > 60 ? x.slice(0, 57) + '...' : x; });
@@ -64,7 +66,7 @@
 
   F.parse = function (text) {
     var checks = []; oddCount = 0;
-    function add(step, id, sev, msg, fix, items) { checks.push({ id: id, step: step, severity: sev, msg: msg, fix: fix || '', items: items || [] }); }
+    function add(step, id, sev, msg, fix, items) { checks.push(clipCheck({ id: id, step: step, severity: sev, msg: msg, fix: fix || '', items: items || [] })); }
     function ok(step, id, msg) { add(step, id, 'ok', msg); }
     var project = { valid: false, issues: [] };
     var d = null;
@@ -168,7 +170,7 @@
     function canonAtt(n) { var c = F.canon('attribute_subcategory', n); if (c === null) { if (attUnknown.indexOf(n) < 0) attUnknown.push(n); return n; } return c; }
     project.benList = map ? map.beneficiary_subcategories.map(function (x) { return x.fst; }) : [];
     project.attrList = map ? map.attribute_subcategories.map(function (x) { return x.fst; }) : [];
-    project.benCat = {}; project.attrCat = {};
+    project.benCat = Object.create(null); project.attrCat = Object.create(null);
     if (map) {
       map.beneficiary_subcategories.forEach(function (x) { project.benCat[x.fst] = x.category_fst; });
       map.attribute_subcategories.forEach(function (x) { project.attrCat[x.fst] = x.category_fst; });
@@ -198,7 +200,7 @@
     else if (Array.isArray(gsrc)) gsrc.forEach(function (g, i) { gEntries.push([isObj(g) && g.name ? String(g.name) : 'Group ' + (i + 1), g]); });
     var scoreMissing = [], scoreBad = [], scoreRange = [], noProfile = [], noBenefit = [], profSum = [], profBad = [], profNeg = [];
     var dupGroups = [];
-    var seenG = {};
+    var seenG = Object.create(null);
     gEntries.forEach(function (e) {
       var typedName = String(e[0]).trim(), name = correct(typedName), s = isObj(e[1]) ? e[1] : {};
       if (name !== typedName) fixed.push('"' + typedName + '" is used as "' + name + '"');
@@ -215,7 +217,7 @@
         else if (r.v < 0 || r.v > 100) scoreRange.push(name + ' / ' + cn + ' (' + r.v + ')');
         return r.v;
       });
-      var prof = {}, bsrc = isObj(s.beneficiaries) ? s.beneficiaries : {}, tot = 0, entries = 0;
+      var prof = Object.create(null), bsrc = isObj(s.beneficiaries) ? s.beneficiaries : {}, tot = 0, entries = 0;
       Object.keys(bsrc).forEach(function (bn) {
         var raw = isObj(bsrc[bn]) ? bsrc[bn].percentageOfStakeholder : bsrc[bn];
         var r = readNum(raw);
@@ -233,12 +235,12 @@
       else if (Math.abs(tot - 100) > 1e-6) profSum.push(name + ' (' + fmt(tot, 2) + ')');
     });
     project.groups = groups;
-    project.attrProfiles = {};
-    project.attrProfileTotals = {};
+    project.attrProfiles = Object.create(null);
+    project.attrProfileTotals = Object.create(null);
     var apBad = [], apSum = [];
     var asrc = isObj(d.attributes) ? d.attributes : {};
     Object.keys(asrc).forEach(function (bn) {
-      var row = isObj(asrc[bn]) ? asrc[bn] : {}, tot = 0, prof = {}, entries = 0;
+      var row = isObj(asrc[bn]) ? asrc[bn] : {}, tot = 0, prof = Object.create(null), entries = 0;
       Object.keys(row).forEach(function (an) {
         var raw = isObj(row[an]) ? row[an].percentageOfBeneficiary : row[an];
         var r = readNum(raw);
@@ -301,7 +303,7 @@
     }
     project.analysis = res;
     if (res && groups.length > 1) {
-      var tieMsgs = [], seen = {};
+      var tieMsgs = [], seen = Object.create(null);
       for (var a = 0; a < groups.length; a++) for (var b = a + 1; b < groups.length; b++) {
         if (Math.abs(res.t1.R[a] - res.t1.R[b]) < 1e-9 && !seen[b]) { tieMsgs.push(groups[a].name + ' = ' + groups[b].name + ' (result ' + fmt(res.t1.R[a], 2) + ')'); seen[b] = true; }
       }
