@@ -195,3 +195,11 @@ tr.darkrow td { background: #AFC4D1; color: #000; font-weight: bold; }
 details#dl_optional_box { border: 1px solid #6c757d; padding: 4px 8px; background: #fff; margin: 8px 0; }
 details#dl_optional_box summary { cursor: pointer; }
 #member_box, #syn_box { overflow-x: auto; max-width: 100%; }
+/* Table 7: Selection column left-aligned (indent = level), one colour per level */
+#show_body #tbl_profile7 td.selcell { text-align: left; min-width: 220px; }
+#tbl_profile7 { width: 100%; } #show_body #tbl_profile7 th, #show_body #tbl_profile7 td.num { padding-left: 2px; padding-right: 2px; }
+#tbl_profile7 tr.lv0 td { background: #B8D3DD; }
+#tbl_profile7 tr.lv1 td { background: #DCC6E4; }
+#tbl_profile7 tr.lv2 td { background: #CBDCC4; }
+#tbl_profile7 tr.lv3 td { background: #FFE8AD; }
+#tbl_profile7 tr.lv4 td { background: #FFFFFF; }

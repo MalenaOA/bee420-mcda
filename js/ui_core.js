@@ -117,8 +117,8 @@
   APP.pieChart = function (id, title, items, opt) {
     var fs = 14, r = 170, its = items.filter(function (i) { return i.value > 0; }), tot = 0, lw = 0;
     its.forEach(function (i) { tot += i.value; });
-    its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(lab(i.txt), fs)); });
-    var cols0 = Math.max(1, Math.min(its.length, Math.floor((PW - 20) / (lw + 26)))), W = PW, H = r + 20 + 30 + Math.ceil(its.length / cols0) * 22 + 20, cx = W / 2, cy = r + 20, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
+    its.forEach(function (i) { i.pc = tot > 0 ? i.value / tot * 100 : 0; i.txt = i.label + ' (' + (+i.pc.toFixed(1)) + '%)'; lw = Math.max(lw, tw(i.txt, fs)); });
+    var cols0 = Math.max(1, Math.min(its.length, Math.floor((PW - 20) / (lw + 26)))), W = PW, H = 2 * r + 20 + 30 + Math.ceil(its.length / cols0) * 22 + 10, cx = W / 2, cy = r + 20, ang = -Math.PI / 2, s = '<svg id="' + id + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><g font-family="Arial, Helvetica, sans-serif">';
     its.forEach(function (it, j) {
       var a1 = ang, a2 = ang + (tot > 0 ? it.value / tot : 0) * 2 * Math.PI, col = PAL[j % PAL.length];
       ang = a2;
@@ -131,7 +131,7 @@
     var colW = lw + 26, cols = Math.max(1, Math.min(its.length, Math.floor((W - 20) / colW))), ly = cy + r + 30;
     its.forEach(function (it, j) {
       var lx = 10 + (j % cols) * colW, yy = ly + Math.floor(j / cols) * 22;
-      s += '<rect x="' + lx + '" y="' + yy + '" width="14" height="14" fill="' + PAL[j % PAL.length] + '" stroke="#000" stroke-width="0.5"/><text x="' + (lx + 20) + '" y="' + (yy + 12) + '" font-size="' + fs + '">' + esc(lab(it.txt)) + '</text>';
+      s += '<rect x="' + lx + '" y="' + yy + '" width="14" height="14" fill="' + PAL[j % PAL.length] + '" stroke="#000" stroke-width="0.5"/><text x="' + (lx + 20) + '" y="' + (yy + 12) + '" font-size="' + fs + '">' + esc(it.txt) + '</text>';
     });
     return '<div class="chart"><h4>' + esc(title) + '</h4>' + s + '</g></svg></div>';
   };

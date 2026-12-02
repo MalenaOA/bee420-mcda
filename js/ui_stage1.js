@@ -189,7 +189,7 @@
       });
       var t3 = APP.table('tbl_class_rules', ['Class', 'Definition', 'Environmental attributes of your top ' + d.top.length], ex, [2]);
       var bens = E.tableB1(P, res.t2, 'sub').slice(0, TOP).map(function (r) { return r.name; });
-      var head3 = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Ecosystem Attribute</th><th colspan="' + bens.length + '" style="text-align:center">Beneficiaries</th></tr><tr>' + bens.map(function (b) { return '<th class="rot"><span>' + esc(b) + '</span></th>'; }).join('') + '</tr>';
+      var head3 = '<tr><th rowspan="2" class="rot"><span>Rank</span></th><th rowspan="2" style="vertical-align:bottom">Ecosystem Attribute</th><th colspan="' + bens.length + '" style="text-align:center">Beneficiary Subclass I</th></tr><tr>' + bens.map(function (b) { return '<th class="rot"><span>' + esc(b) + '</span></th>'; }).join('') + '</tr>';
       var body3 = d.top.map(function (a, k) { return '<tr><td class="num">' + (k + 1) + '</td><td>' + esc(a) + '</td>' + bens.map(function (b) { var v = (res.t3.C[b] || {})[a] || 0; return '<td class="num ' + shade(v) + '">' + v.toFixed(3) + '</td>'; }).join('') + '</tr>'; }).join('');
       var t6d = '<h4>Table 6c. Contribution of each top beneficiary to each top ecosystem attribute</h4><div class="scrollx"><table id="tbl_interests_ben" class="t6"><thead>' + head3 + '</thead><tbody>' + body3 + '</tbody></table></div>';
       el.innerHTML = '<h4 id="head_2_5">Table 6a. Results of stakeholder interests for each of the top ' + d.top.length + ' ecosystem attributes</h4>' + legend + '<div class="scrollx">' +
