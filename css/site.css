@@ -199,7 +199,7 @@ details#dl_optional_box summary { cursor: pointer; }
 #show_body #tbl_profile7 td.selcell { text-align: left; min-width: 220px; }
 #tbl_profile7 { width: 100%; } #show_body #tbl_profile7 th, #show_body #tbl_profile7 td.num { padding-left: 2px; padding-right: 2px; }
 #tbl_profile7 tr.lv0 td { background: #B8D3DD; }
-#tbl_profile7 tr.lv1 td { background: #DCC6E4; }
-#tbl_profile7 tr.lv2 td { background: #CBDCC4; }
-#tbl_profile7 tr.lv3 td { background: #FFE8AD; }
-#tbl_profile7 tr.lv4 td { background: #FFFFFF; }
+#tbl_profile7 tr.lv1 td { background: #CFAFDC; }
+#tbl_profile7 tr.lv2 td { background: #EBDDF0; }
+#tbl_profile7 tr.lv3 td { background: #B9D1AF; }
+#tbl_profile7 tr.lv4 td { background: #E3EDDF; }

@@ -54,7 +54,7 @@
     top.forEach(function (a, k) { rows.push([k + 1, a].concat(bens.map(function (b) { return f3(((res.t3.C[b] || {})[a]) || 0); }))); });
     return rows;
   };
-  R.table7 = function () { return APP.table7Rows().map(function (r, i) { return i ? [r[0], r[1], f3(r[2]), f3(r[3]), f3(r[4]), f3(r[5])].concat(r.slice(6).map(function (v) { return v === '' ? '' : f3(v); })) : r; }); };
+  R.table7 = function () { return APP.table7Rows().map(function (r, i) { return i ? r.map(function (v, j) { return j < 3 || v === '' ? v : f3(v); }) : r; }); };
   function ht(t) { return [t.head].concat(t.rows); }
   R.table9 = function () { return ht(APP.ahp.table9(APP.ahp.ctx())); };
   R.table10 = function () { return ht(APP.ahp.table10(APP.ahp.ctx())); };

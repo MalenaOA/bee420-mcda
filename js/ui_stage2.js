@@ -148,6 +148,8 @@
     return out;
   }
   // system shares of a row = the cube axes: Beneficiary Class (rows from level 1) and Ecological End-Product (from level 3); cell size = x * y * z
+  // x-axis position of a stakeholder group in the cube
+  function xRange(gi) { var it = APP.getAxes().X.filter(function (i) { return i.index === gi; })[0]; return it ? p3(it.min) + ' to ' + p3(it.max) : ''; }
   function sys7(n, par) {
     var ax = APP.getAxes(), find = function (A, name) { var h = A.filter(function (i) { return i.name === name; })[0]; return h ? h.share : null; };
     var s = { y: n.level === 1 ? find(ax.Y, n.name) : par.y, z: n.level === 3 ? find(ax.Z, n.name) : par.z };
@@ -157,21 +159,21 @@
   function sysMap(tree) { var m = Object.create(null); (function walk(ns, path, par) { ns.forEach(function (n) { var id = path + '/' + n.key; m[id] = sys7(n, par); walk(n.children, id, m[id]); }); })(tree, '', { y: null, z: null }); return m; }
   function tbl7Html(tree) {
     var ex = S.ui.exp = S.ui.exp || {}, rows = tbl7Rows(tree, ex, [], '');
-    var h = '<table id="tbl_profile7"><thead><tr><th>Selection</th><th>Stakeholder Share (system)</th><th>Beneficiary Share (profile)</th><th>Ecosystem Attribute Share (profile)</th><th>Profile Share</th><th>Beneficiary Class Share (system)</th><th>Ecological End-Product Share (system)</th><th>Cell size</th></tr></thead><tbody>';
+    var h = '<table id="tbl_profile7"><thead><tr><th>Selection</th><th>Stakeholder Share (system)</th><th>Beneficiary Class Share (system)</th><th>Ecological End-Product Share (system)</th><th>Cell size</th><th>Stakeholder Share (profile)</th><th>Beneficiary Class Share (profile)</th><th>Ecological End-Product Share (profile)</th></tr></thead><tbody>';
     var sm = sysMap(tree), q = function (v) { return v === null ? '&mdash;' : p3(v); };
     rows.forEach(function (r, i) {
       var n = r.n;
       h += '<tr class="lv' + n.level + '"><td class="selcell" style="padding-left:' + (8 + n.level * 28) + 'px">' + (r.has ? '<button type="button" class="tri viewctl" data-tri="' + esc(r.id) + '" aria-label="open or close">' + (r.open ? '&#9662;' : '&#9656;') + '</button> ' : '<span class="tri0"></span> ') + esc(n.level === 0 ? APP.gdisp(n.name) : n.name) +
-        '</td><td class="num">' + p3(n.ss) + '</td><td class="num">' + p3(n.bs) + '</td><td class="num">' + p3(n.as) + '</td><td class="num">' + p3(n.ps) + '</td><td class="num">' + q(sm[r.id].y) + '</td><td class="num">' + q(sm[r.id].z) + '</td><td class="num">' + q(sm[r.id].size) + '</td></tr>';
+        '</td>' + (n.level === 0 || !r.open ? [xRange(+r.id.split('/')[1]), q(sm[r.id].y), q(sm[r.id].z), q(sm[r.id].size), p3(n.ps), p3(n.bs), p3(n.as)] : ['', '', '', '', '', '', '']).map(function (v) { return '<td class="num">' + v + '</td>'; }).join('') + '</tr>';
     });
     return h + '</tbody></table>';
   }
   function allIds(tree, path, out) { tree.forEach(function (n) { var id = path + '/' + n.key; out.push(id); allIds(n.children, id, out); }); return out; }
   APP.table7Rows = function () { // CSV rows of Table 7 (all levels) for the current selection
-    var P = APP.project, res = APP.res, rows = E.selectRows(P, res, selState()), tree = E.profileTree(P, res, rows), out = [['level', 'selection', 'stakeholder_share_pct', 'beneficiary_share_pct', 'ecosystem_attribute_share_pct', 'profile_share_pct', 'beneficiary_class_system_share_pct', 'ecological_end_product_system_share_pct', 'cell_size_pct']];
+    var P = APP.project, res = APP.res, rows = E.selectRows(P, res, selState()), tree = E.profileTree(P, res, rows), out = [['level', 'selection', 'stakeholder_share_system_x_axis_range', 'beneficiary_class_share_system_pct', 'ecological_end_product_share_system_pct', 'cell_size_pct', 'stakeholder_share_profile_pct', 'beneficiary_class_share_profile_pct', 'ecological_end_product_share_profile_pct']];
     var sm = sysMap(tree), pc = function (v) { return v === null ? '' : v * 100; };
     var LV = ['stakeholder_group', 'beneficiary_class', 'beneficiary_subclass_I', 'ecological_end_product', 'ecosystem_attribute'];
-    (function walk(ns, path, ids) { ns.forEach(function (n) { var s = sm[ids + '/' + n.key]; out.push([LV[n.level], path + n.name, n.ss * 100, n.bs * 100, n.as * 100, n.ps * 100, pc(s.y), pc(s.z), pc(s.size)]); walk(n.children, path + n.name + ' > ', ids + '/' + n.key); }); })(tree, '', '');
+    (function walk(ns, path, ids) { ns.forEach(function (n) { var s = sm[ids + '/' + n.key]; out.push([LV[n.level], path + n.name, xRange(+(ids + '/' + n.key).split('/')[1]), pc(s.y), pc(s.z), pc(s.size), n.ps * 100, n.bs * 100, n.as * 100]); walk(n.children, path + n.name + ' > ', ids + '/' + n.key); }); })(tree, '', '');
     return out;
   };
 
@@ -248,7 +250,7 @@
         APP.msel('ecats', 'Ecological End-Products', catOptions('Z'), sel.ecats) +
         '<div id="ms_eattrs_wrap">' + APP.msel('eattrs', 'Ecosystem Attributes', subOptions('Z', sel.ecats), sel.eattrs) + '</div></div>';
       el.innerHTML = left + '<h4>Table 7. Complete profile for the selection</h4><p><button type="button" id="btn_expand" class="viewctl">Expand all levels</button> <button type="button" id="btn_collapse" class="viewctl">Collapse all levels</button></p>' +
-        '<div id="t7_box" class="scrollx"></div><p class="note">Profile columns are shares inside the stakeholder profile; system columns are the lengths of the cube axes. Profile Share = Stakeholder Share × Beneficiary Share (profile) × Ecosystem Attribute Share (profile). Cell size = Stakeholder Share × Beneficiary Class Share (system) × Ecological End-Product Share (system). At group and class level, Ecosystem Attribute Share (profile) is the average weighted by Beneficiary Share.</p>' +
+        '<div id="t7_box" class="scrollx"></div><p class="note">System columns describe the cube: Stakeholder Share (system) is the position of the group on the x axis, and Cell size = width of that range x Beneficiary Class Share (system) x Ecological End-Product Share (system). Stakeholder Share (profile) is the part of the whole system held by the profile rows of the row. Numbers show on the stakeholder group row and on the lowest level you have open.</p>' +
         '<div class="chart" id="fig9_wrap"><h4>Figure 9. Priority Distribution in the Socio-Ecological System</h4><div id="fig9_box"></div></div>' +
         '<h4>Figure 10. 3D Socio-Ecological System</h4><div id="cube3d"></div><p><button id="btn_reset_view" type="button" class="viewctl">Reset view</button></p>' +
         '<h4>Cell inspector</h4><div id="inspector"></div><div id="axes_box"></div>';
